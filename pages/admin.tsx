@@ -71,6 +71,7 @@ interface Order {
   productId?: string;
   customerName: string;
   customerEmail?: string;
+  customerPhone?: string;
   productName: string;
   productPrice?: number;
   productImageUrl?: string;
@@ -362,9 +363,21 @@ const AdminPage = () => {
           return true;
         }
         
-        // customerName으로 매칭
-        if (order.customerName && (order.customerName === customer.name || order.customerName === customer.email)) {
-          console.log("✅ Matched by customerName");
+        // customerName과 customerPhone으로 매칭 (이름과 연락처가 모두 일치해야 함)
+        if (order.customerName && order.customerName === customer.name) {
+          if (order.customerPhone && customer.phone && order.customerPhone === customer.phone) {
+            console.log("✅ Matched by customerName and customerPhone");
+            return true;
+          }
+          // 연락처가 없는 경우 이름만으로도 매칭 (기존 주문 호환성)
+          if (!order.customerPhone && !customer.phone) {
+            console.log("✅ Matched by customerName (no phone)");
+            return true;
+          }
+        }
+        // 이름이 이메일인 경우 (기존 호환성)
+        if (order.customerName && order.customerName === customer.email) {
+          console.log("✅ Matched by customerName (email)");
           return true;
         }
         
@@ -601,6 +614,7 @@ const AdminPage = () => {
       
       let customerId = "";
       let customerName = "";
+      let customerPhone = "";
       
       if (customersSnapshot.empty) {
         alert("해당 이메일의 고객을 찾을 수 없습니다. 고객이 먼저 회원가입을 해야 합니다.");
@@ -609,6 +623,7 @@ const AdminPage = () => {
         const customerData = customersSnapshot.docs[0].data();
         customerId = customersSnapshot.docs[0].id;
         customerName = customerData.name || newOrder.customerEmail;
+        customerPhone = customerData.phone || "";
       }
 
       // 주문 날짜를 Date 객체로 변환 (주문 날짜가 없으면 undefined)
@@ -619,6 +634,7 @@ const AdminPage = () => {
         customerId: customerId,
         customerName: customerName,
         customerEmail: newOrder.customerEmail,
+        customerPhone: customerPhone || "",
         productName: newOrder.productName,
         selectedSize: newOrder.selectedSize || "",
         selectedColor: newOrder.selectedColor,
@@ -1016,6 +1032,7 @@ const AdminPage = () => {
         customerId: selectedCustomer.id,
         customerName: selectedCustomer.name || selectedCustomer.email,
         customerEmail: selectedCustomer.email,
+        customerPhone: selectedCustomer.phone || "",
         productName: customerOrderForm.productName,
         selectedSize: customerOrderForm.selectedSize || "",
         selectedColor: customerOrderForm.selectedColor,
