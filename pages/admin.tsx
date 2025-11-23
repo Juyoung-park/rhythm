@@ -2522,7 +2522,7 @@ const AdminPage = () => {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                             <span>주문일: {(() => {
-                              let dateStr = "N/A";
+                              let dateStr = "";
                               if (order.orderDate) {
                                 if (order.orderDate instanceof Date) {
                                   const year = order.orderDate.getFullYear();
@@ -2531,28 +2531,29 @@ const AdminPage = () => {
                                   dateStr = `${year}-${month}-${day}`;
                                 } else if (typeof order.orderDate === 'string') {
                                   // 문자열인 경우 YYYY-MM-DD 형식으로 추출
-                                  if (order.orderDate.includes('T')) {
-                                    dateStr = order.orderDate.split('T')[0];
-                                  } else {
-                                    // 이미 YYYY-MM-DD 형식인 경우
-                                    dateStr = order.orderDate;
+                                  if (order.orderDate.trim()) {
+                                    if (order.orderDate.includes('T')) {
+                                      dateStr = order.orderDate.split('T')[0];
+                                    } else {
+                                      // 이미 YYYY-MM-DD 형식인 경우
+                                      dateStr = order.orderDate;
+                                    }
                                   }
                                 } else if (order.orderDate && typeof order.orderDate === 'object' && 'toDate' in order.orderDate && typeof (order.orderDate as any).toDate === 'function') {
                                   // Firestore Timestamp인 경우
-                                  const date = (order.orderDate as any).toDate();
-                                  const year = date.getFullYear();
-                                  const month = String(date.getMonth() + 1).padStart(2, '0');
-                                  const day = String(date.getDate()).padStart(2, '0');
-                                  dateStr = `${year}-${month}-${day}`;
+                                  try {
+                                    const date = (order.orderDate as any).toDate();
+                                    const year = date.getFullYear();
+                                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                                    const day = String(date.getDate()).padStart(2, '0');
+                                    dateStr = `${year}-${month}-${day}`;
+                                  } catch (e) {
+                                    console.error("Error converting orderDate:", e);
+                                  }
                                 }
-                              } else if (order.createdAt?.toDate) {
-                                const date = order.createdAt.toDate();
-                                const year = date.getFullYear();
-                                const month = String(date.getMonth() + 1).padStart(2, '0');
-                                const day = String(date.getDate()).padStart(2, '0');
-                                dateStr = `${year}-${month}-${day}`;
                               }
-                              return dateStr;
+                              // 주문 날짜가 없으면 빈 문자열 반환 (createdAt을 사용하지 않음)
+                              return dateStr || "";
                             })()}</span>
                           </div>
                           <div className="flex items-center text-gray-600">
