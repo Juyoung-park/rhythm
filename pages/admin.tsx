@@ -609,8 +609,8 @@ const AdminPage = () => {
         customerName = customerData.name || newOrder.customerEmail;
       }
 
-      // 주문 날짜를 Date 객체로 변환
-      const orderDateObj = newOrder.orderDate ? new Date(newOrder.orderDate) : new Date();
+      // 주문 날짜를 Date 객체로 변환 (주문 날짜가 없으면 undefined)
+      const orderDateObj = newOrder.orderDate ? new Date(newOrder.orderDate) : undefined;
 
       // 주문 가격 처리 (유효한 숫자인 경우에만 포함)
       const orderData: any = {
@@ -623,10 +623,14 @@ const AdminPage = () => {
         quantity: parseInt(newOrder.quantity.toString()) || 1,
         specialRequests: newOrder.specialRequests || "",
         status: "pending",
-        orderDate: orderDateObj,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+
+      // 주문 날짜가 있는 경우에만 포함
+      if (orderDateObj) {
+        orderData.orderDate = orderDateObj;
+      }
 
       // productPrice가 유효한 숫자인 경우에만 포함
       if (newOrder.productPrice) {
@@ -998,8 +1002,8 @@ const AdminPage = () => {
     }
 
     try {
-      // 날짜를 문자열로 저장하여 타임존 문제 방지
-      const orderDateStr = customerOrderForm.orderDate || new Date().toISOString().split('T')[0];
+      // 날짜를 문자열로 저장하여 타임존 문제 방지 (주문 날짜가 없으면 빈 값)
+      const orderDateStr = customerOrderForm.orderDate || "";
 
       // 주문 가격 처리 (유효한 숫자인 경우에만 포함)
       const orderData: any = {
@@ -1012,10 +1016,14 @@ const AdminPage = () => {
         quantity: parseInt(customerOrderForm.quantity.toString()) || 1,
         specialRequests: customerOrderForm.specialRequests || "",
         status: customerOrderForm.status || "pending",
-        orderDate: orderDateStr,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+
+      // 주문 날짜가 있는 경우에만 포함
+      if (orderDateStr) {
+        orderData.orderDate = orderDateStr;
+      }
 
       // productPrice가 유효한 숫자인 경우에만 포함
       if (customerOrderForm.productPrice) {
@@ -1065,8 +1073,8 @@ const AdminPage = () => {
     }
 
     try {
-      // 날짜를 문자열로 저장하여 타임존 문제 방지
-      const orderDateStr = customerOrderForm.orderDate || (editingCustomerOrder.createdAt?.toDate?.() ? editingCustomerOrder.createdAt.toDate().toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+      // 날짜를 문자열로 저장하여 타임존 문제 방지 (주문 날짜가 없으면 빈 값)
+      const orderDateStr = customerOrderForm.orderDate || "";
 
       // 주문 가격 처리
       const productPrice = (() => {
@@ -1084,9 +1092,15 @@ const AdminPage = () => {
         quantity: parseInt(customerOrderForm.quantity.toString()) || 1,
         specialRequests: customerOrderForm.specialRequests || "",
         status: customerOrderForm.status || "pending",
-        orderDate: orderDateStr,
         updatedAt: serverTimestamp()
       };
+
+      // 주문 날짜가 있는 경우에만 포함, 없으면 deleteField 사용
+      if (orderDateStr) {
+        updateData.orderDate = orderDateStr;
+      } else {
+        updateData.orderDate = deleteField();
+      }
 
       // productPrice가 undefined가 아닌 경우에만 포함, undefined이면 deleteField 사용
       if (productPrice !== undefined) {
