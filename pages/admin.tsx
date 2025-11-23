@@ -1144,6 +1144,27 @@ const AdminPage = () => {
     }
   };
 
+  const handleDeleteCustomerOrder = async (orderId: string) => {
+    if (!selectedCustomer) return;
+    
+    if (!confirm("정말로 이 주문 내역을 삭제하시겠습니까?")) {
+      return;
+    }
+
+    try {
+      await deleteDoc(doc(db, "orders", orderId));
+      
+      // 주문 목록 새로고침
+      if (selectedCustomer) {
+        await fetchCustomerOrders(selectedCustomer);
+      }
+      alert("주문 내역이 성공적으로 삭제되었습니다.");
+    } catch (error) {
+      console.error("Error deleting customer order:", error);
+      alert("주문 내역 삭제 중 오류가 발생했습니다.");
+    }
+  };
+
   const handleImageClick = (imageUrl: string, imageAlt: string) => {
     setSelectedImageUrl(imageUrl);
     setSelectedImageAlt(imageAlt);
@@ -2693,13 +2714,19 @@ const AdminPage = () => {
                         </div>
                       )}
                       
-                      {/* 수정 버튼 */}
+                      {/* 수정/삭제 버튼 */}
                       <div className="mt-4 flex justify-end gap-2">
                         <button
                           onClick={() => handleEditCustomerOrder(order)}
                           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                         >
                           수정
+                        </button>
+                        <button
+                          onClick={() => handleDeleteCustomerOrder(order.id)}
+                          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                        >
+                          삭제
                         </button>
                       </div>
                     </div>
