@@ -41,6 +41,7 @@ interface Customer {
   height?: number; // 키
   weight?: number; // 몸무게
   email: string;
+  additionalInfo?: string; // 추가 정보
   createdAt: any;
   updatedAt: any;
 }
@@ -189,7 +190,8 @@ const AdminPage = () => {
     pantsLength: "",
     height: "",
     weight: "",
-    email: ""
+    email: "",
+    additionalInfo: ""
   });
 
   // Wait for router to be ready
@@ -708,7 +710,8 @@ const AdminPage = () => {
       pantsLength: customer.pantsLength?.toString() || "",
       height: customer.height?.toString() || "",
       weight: customer.weight?.toString() || "",
-      email: customer.email || ""
+      email: customer.email || "",
+      additionalInfo: customer.additionalInfo || ""
     });
   };
 
@@ -724,6 +727,7 @@ const AdminPage = () => {
         carNumber: editForm.carNumber,
         size: editForm.size,
         email: editForm.email,
+        additionalInfo: editForm.additionalInfo || "",
         updatedAt: new Date()
       };
 
@@ -806,6 +810,7 @@ const AdminPage = () => {
         address: editForm.address.trim() || "",
         carNumber: editForm.carNumber.trim() || "",
         size: editForm.size.trim() || "",
+        additionalInfo: editForm.additionalInfo.trim() || "",
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -893,7 +898,8 @@ const AdminPage = () => {
       pantsLength: "",
       height: "",
       weight: "",
-      email: ""
+      email: "",
+      additionalInfo: ""
     });
   };
 
@@ -1844,6 +1850,21 @@ const AdminPage = () => {
                   </div>
                 </div>
               </div>
+              
+              {/* 추가 정보 */}
+              <div className="mt-6">
+                <h4 className="font-medium text-gray-900 border-b pb-2 mb-4">추가 정보</h4>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">추가 정보 <span className="text-gray-400 text-xs">(선택사항)</span></label>
+                  <textarea
+                    value={editForm.additionalInfo}
+                    onChange={(e) => setEditForm({...editForm, additionalInfo: e.target.value})}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    rows={4}
+                    placeholder="고객에 대한 추가 정보, 메모, 특이사항 등을 입력하세요"
+                  />
+                </div>
+              </div>
             </div>
             
             <div className="p-6 border-t bg-gray-50 flex justify-end space-x-3">
@@ -2105,6 +2126,21 @@ const AdminPage = () => {
                       />
                     </div>
                   </div>
+                </div>
+              </div>
+              
+              {/* 추가 정보 */}
+              <div className="mt-6">
+                <h4 className="font-medium text-gray-900 border-b pb-2 mb-4">추가 정보</h4>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">추가 정보 <span className="text-gray-400 text-xs">(선택사항)</span></label>
+                  <textarea
+                    value={editForm.additionalInfo}
+                    onChange={(e) => setEditForm({...editForm, additionalInfo: e.target.value})}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    rows={4}
+                    placeholder="고객에 대한 추가 정보, 메모, 특이사항 등을 입력하세요"
+                  />
                 </div>
               </div>
             </div>
