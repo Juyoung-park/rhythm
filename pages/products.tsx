@@ -16,6 +16,10 @@ interface Product {
   imageUrl?: string;
   sizes?: string[];
   colors?: string[];
+  color?: string | string[];
+  size?: string | string[];
+  recommendedColors?: string | string[];
+  recommendedColor?: string | string[];
   active?: boolean;
   createdAt?: Timestamp;
 }
@@ -36,6 +40,21 @@ const categoryLabels: Record<string, string> = {
   top: "상의",
   bottom: "하의",
   accessory: "액세서리",
+};
+
+const normalizeOptionValues = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item).trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
 };
 
 export default function ProductsPage() {
@@ -366,6 +385,20 @@ export default function ProductsPage() {
         ) : (
           <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map((product, index) => (
+              (() => {
+                const productColors = [
+                  ...normalizeOptionValues(product.colors),
+                  ...normalizeOptionValues(product.color),
+                  ...normalizeOptionValues(product.recommendedColors),
+                  ...normalizeOptionValues(product.recommendedColor),
+                ].filter((value, idx, array) => array.indexOf(value) === idx);
+
+                const productSizes = [
+                  ...normalizeOptionValues(product.sizes),
+                  ...normalizeOptionValues(product.size),
+                ].filter((value, idx, array) => array.indexOf(value) === idx);
+
+                return (
               <Link
                 key={product.id}
                 href={`/order/${product.id}`}
@@ -407,8 +440,8 @@ export default function ProductsPage() {
                     {/* 디버깅 정보 */}
                     {process.env.NODE_ENV === 'development' && (
                       <div className="text-xs text-gray-400">
-                        <div>색상: {JSON.stringify(product.colors)}</div>
-                        <div>사이즈: {JSON.stringify(product.sizes)}</div>
+                        <div>색상: {JSON.stringify(productColors)}</div>
+                        <div>사이즈: {JSON.stringify(productSizes)}</div>
                       </div>
                     )}
                   </div>
@@ -420,11 +453,11 @@ export default function ProductsPage() {
                     </span>
                   </div>
 
-                  {product.colors && product.colors.length > 0 && (
+                  {productColors.length > 0 && (
                     <div className="mt-4 space-y-2">
                       <p className="text-xs font-semibold text-neutral-500">추천 색상</p>
                       <div className="flex flex-wrap gap-2">
-                        {product.colors.slice(0, 3).map((color) => (
+                        {productColors.slice(0, 3).map((color) => (
                           <span
                             key={color}
                             className="rounded-full border border-white/50 bg-primary-100/40 px-3 py-1 text-xs font-medium text-primary-700"
@@ -432,20 +465,20 @@ export default function ProductsPage() {
                             {color}
                           </span>
                         ))}
-                        {product.colors.length > 3 && (
+                        {productColors.length > 3 && (
                           <span className="rounded-full border border-dashed border-neutral-200 px-3 py-1 text-xs text-neutral-400">
-                            +{product.colors.length - 3}
+                            +{productColors.length - 3}
                           </span>
                         )}
                       </div>
                     </div>
                   )}
 
-                  {product.sizes && product.sizes.length > 0 && (
+                  {productSizes.length > 0 && (
                     <div className="mt-4 space-y-2">
                       <p className="text-xs font-semibold text-neutral-500">사이즈 옵션</p>
                       <div className="flex flex-wrap gap-2">
-                        {product.sizes.slice(0, 4).map((size) => (
+                        {productSizes.slice(0, 4).map((size) => (
                           <span
                             key={size}
                             className="rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600"
@@ -453,9 +486,9 @@ export default function ProductsPage() {
                             {size}
                           </span>
                         ))}
-                        {product.sizes.length > 4 && (
+                        {productSizes.length > 4 && (
                           <span className="rounded-full border border-dashed border-neutral-200 px-3 py-1 text-xs text-neutral-400">
-                            +{product.sizes.length - 4}
+                            +{productSizes.length - 4}
                           </span>
                         )}
                       </div>
@@ -463,6 +496,8 @@ export default function ProductsPage() {
                   )}
                 </div>
               </Link>
+                );
+              })()
             ))}
           </div>
         )}

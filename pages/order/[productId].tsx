@@ -14,6 +14,10 @@ interface ProductRecord {
   price?: number
   colors?: string[]
   sizes?: string[]
+  color?: string | string[]
+  size?: string | string[]
+  recommendedColors?: string | string[]
+  recommendedColor?: string | string[]
   imageUrl?: string
 }
 
@@ -36,6 +40,21 @@ export default function ProductDetail() {
   
   const [isOrdering, setIsOrdering] = useState(false)
   const { user } = useUser()
+
+  const normalizeOptionValues = (value: unknown): string[] => {
+    if (Array.isArray(value)) {
+      return value
+        .map((item) => String(item).trim())
+        .filter(Boolean)
+    }
+    if (typeof value === "string") {
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    }
+    return []
+  }
 
   useEffect(() => {
     if (!productId) return
@@ -170,6 +189,19 @@ export default function ProductDetail() {
     )
   }
 
+  const availableColors = [
+    ...normalizeOptionValues(product.colors),
+    ...normalizeOptionValues(product.color),
+    ...normalizeOptionValues(product.recommendedColors),
+    ...normalizeOptionValues(product.recommendedColor),
+    "퍼플",
+  ].filter((value, index, array) => array.indexOf(value) === index)
+
+  const availableSizes = [
+    ...normalizeOptionValues(product.sizes),
+    ...normalizeOptionValues(product.size),
+  ].filter((value, index, array) => array.indexOf(value) === index)
+
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-hero-radial" />
@@ -302,7 +334,7 @@ export default function ProductDetail() {
 
               <div className="p-8">
                 {/* 색상별 주문 관리 */}
-                {product.colors && product.colors.length > 0 ? (
+                {availableColors.length > 0 ? (
                   <div className="space-y-6">
                     <div className="text-center">
                       <h3 className="text-lg font-semibold text-neutral-900 mb-2 flex items-center justify-center">
@@ -323,7 +355,7 @@ export default function ProductDetail() {
                         색상 선택
                       </h3>
                       <div className="flex flex-wrap gap-3">
-                        {product.colors.map((color: string, colorIndex: number) => {
+                        {availableColors.map((color: string, colorIndex: number) => {
                           // 각 색상별로 완전히 독립적인 수량 계산
                           const colorQuantities = orderQuantities[color] || {}
                           const hasQuantity = Object.values(colorQuantities).some(qty => qty > 0)
@@ -339,7 +371,7 @@ export default function ProductDetail() {
                                   : "border border-neutral-200/70 bg-white/70 text-neutral-600 hover:border-primary-200 hover:text-primary-600"
                               }`}
                             >
-                              <div className={`h-4 w-4 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : 'bg-neutral-300'}`}></div>
+                              <div className={`h-4 w-4 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : color === '퍼플' ? 'bg-purple-500' : 'bg-neutral-300'}`}></div>
                               <span>{color}</span>
                               {hasQuantity && (
                                 <span className={`ml-1 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] ${
@@ -361,7 +393,7 @@ export default function ProductDetail() {
                       <div className="rounded-3xl border border-white/50 bg-white/70 p-6 shadow-inner shadow-white/40">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <h4 className="flex items-center text-lg font-semibold text-neutral-900">
-                            <div className={`mr-3 h-4 w-4 rounded-full ${selectedColor === '빨강' ? 'bg-red-500' : selectedColor === '파랑' ? 'bg-blue-500' : selectedColor === '검정' ? 'bg-black' : selectedColor === '흰색' ? 'bg-white border border-neutral-200' : 'bg-neutral-300'}`}></div>
+                            <div className={`mr-3 h-4 w-4 rounded-full ${selectedColor === '빨강' ? 'bg-red-500' : selectedColor === '파랑' ? 'bg-blue-500' : selectedColor === '검정' ? 'bg-black' : selectedColor === '흰색' ? 'bg-white border border-neutral-200' : selectedColor === '퍼플' ? 'bg-purple-500' : 'bg-neutral-300'}`}></div>
                             {selectedColor} 선택됨
                           </h4>
                           <div className="rounded-full border border-primary-200/60 bg-primary-50/60 px-4 py-1 text-xs font-semibold text-primary-600">
@@ -370,9 +402,9 @@ export default function ProductDetail() {
                         </div>
                         <p className="mb-4 text-xs text-neutral-500">이 색상에 필요한 사이즈별 수량을 조절하세요.</p>
                         
-                        {product.sizes && product.sizes.length > 0 && (
+                        {availableSizes.length > 0 && (
                           <div className="space-y-2">
-                            {product.sizes.map((size: string, sizeIndex: number) => {
+                            {availableSizes.map((size: string, sizeIndex: number) => {
                               // 선택된 색상의 특정 사이즈 수량을 안전하게 가져오기
                               const currentQuantity = (orderQuantities[selectedColor] && orderQuantities[selectedColor][size]) || 0
                               
@@ -414,7 +446,7 @@ export default function ProductDetail() {
                         주문 현황
                       </h4>
                       <div className="space-y-2">
-                        {product.colors.map((color: string, colorIndex: number) => {
+                        {availableColors.map((color: string, colorIndex: number) => {
                           // 각 색상별로 완전히 독립적인 수량 계산
                           const colorQuantities = orderQuantities[color] || {}
                           const hasQuantity = Object.values(colorQuantities).some(qty => qty > 0)
@@ -425,7 +457,7 @@ export default function ProductDetail() {
                           return (
                             <div key={`status-${colorIndex}`} className="flex items-center justify-between rounded-2xl border border-green-200/70 bg-green-50/80 px-4 py-3">
                               <div className="flex items-center">
-                                <div className={`mr-2 h-3 w-3 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : 'bg-neutral-300'}`}></div>
+                                <div className={`mr-2 h-3 w-3 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : color === '퍼플' ? 'bg-purple-500' : 'bg-neutral-300'}`}></div>
                                 <span className="text-sm font-semibold text-green-700">{color}</span>
                               </div>
                               <span className="rounded-full border border-green-200/70 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-green-600">
@@ -488,7 +520,7 @@ export default function ProductDetail() {
                     </h4>
                     <div className="space-y-3 text-sm">
                       {/* 각 색상별로 독립적으로 주문 요약 생성 */}
-                      {product.colors && product.colors.length > 0 && product.colors.map((color: string, colorIndex: number) => {
+                      {availableColors.map((color: string, colorIndex: number) => {
                         const colorQuantities = orderQuantities[color] || {}
                         const hasColorQuantity = Object.values(colorQuantities).some(qty => qty > 0)
                         
@@ -497,11 +529,11 @@ export default function ProductDetail() {
                         return (
                           <div key={`order-summary-${colorIndex}-${color}`} className="rounded-2xl border border-neutral-200/60 bg-white/80 px-4 py-3">
                             <div className="mb-2 flex items-center">
-                              <div className={`mr-2 h-3 w-3 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : 'bg-neutral-300'}`}></div>
+                              <div className={`mr-2 h-3 w-3 rounded-full ${color === '빨강' ? 'bg-red-500' : color === '파랑' ? 'bg-blue-500' : color === '검정' ? 'bg-black' : color === '흰색' ? 'bg-white border border-neutral-200' : color === '퍼플' ? 'bg-purple-500' : 'bg-neutral-300'}`}></div>
                               <span className="text-sm font-semibold text-neutral-800">{color}</span>
                             </div>
                             <div className="ml-5 space-y-1">
-                              {product.sizes && product.sizes.map((size: string, sizeIndex: number) => {
+                              {availableSizes.map((size: string, sizeIndex: number) => {
                                 const quantity = colorQuantities[size] || 0
                                 
                                 if (quantity <= 0) return null
