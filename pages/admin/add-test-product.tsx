@@ -63,7 +63,7 @@ const AddTestProductPage = () => {
     } catch (error: any) {
       console.error("Error adding test product:", error);
       addStatus(`❌ 오류 발생: ${error.message}`);
-      
+
       if (error.code === "permission-denied") {
         addStatus("💡 Firebase 권한 오류입니다. 보안 규칙을 확인해주세요.");
       }
@@ -79,7 +79,7 @@ const AddTestProductPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link href="/products" className="text-2xl font-bold text-purple-600">Rhythm</Link>
+              <Link href="/products" className="text-2xl font-bold text-purple-600">리듬아뜰리에</Link>
               <span className="ml-2 text-gray-600">테스트</span>
             </div>
             <div className="flex items-center space-x-4">
@@ -164,4 +164,4 @@ const AddTestProductPage = () => {
 // Export with dynamic import to ensure client-side rendering
 export default dynamic(() => Promise.resolve(AddTestProductPage), {
   ssr: false
-}); 
+});

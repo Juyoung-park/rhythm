@@ -2,129 +2,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "../context/UserContext";
 
-type MarkerId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-
-interface MeasurementSilhouetteProps {
-  emphasize?: MarkerId[];
-  className?: string;
-}
-
-const MeasurementSilhouette = ({ emphasize = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], className }: MeasurementSilhouetteProps) => {
-  const isActive = (id: MarkerId) => emphasize.includes(id);
-
-  return (
-    <svg
-      viewBox="0 0 320 560"
-      role="img"
-      aria-labelledby="measurement-figure-title measurement-figure-desc"
-      className={className}
-    >
-      <title id="measurement-figure-title">신체 사이즈 측정용 실루엣</title>
-      <desc id="measurement-figure-desc">
-        어깨, 가슴, 허리, 소매, 상의, 엉덩이, 허벅지, 밑위, 바지, 치마 측정 위치가 표시된 사람 실루엣 그래픽
-      </desc>
-      <defs>
-        <linearGradient id="silhouette-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1f2937" />
-          <stop offset="50%" stopColor="#111827" />
-          <stop offset="100%" stopColor="#0f172a" />
-        </linearGradient>
-        <linearGradient id="limb-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#111827" />
-          <stop offset="100%" stopColor="#0b1220" />
-        </linearGradient>
-        <radialGradient id="silhouette-highlight" cx="50%" cy="28%" r="65%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.18)" />
-          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-        </radialGradient>
-      </defs>
-
-      <ellipse cx="160" cy="300" rx="150" ry="235" fill="url(#silhouette-highlight)" />
-      <circle cx="160" cy="70" r="42" fill="url(#silhouette-gradient)" stroke="#0b1220" strokeWidth="3" />
-      <path
-        d="M160 120c-28 0-42 26-42 56 0 12 4 26 4 38 0 16-16 24-24 40-8 16-10 36-10 52 0 32 14 64 14 88 0 20-10 58-14 96-3 28 6 56 6 82h112c0-26 9-54 6-82-4-38-14-76-14-96 0-24 14-56 14-88 0-16-2-36-10-52-8-16-24-24-24-40 0-12 4-26 4-38 0-30-14-56-42-56z"
-        fill="url(#silhouette-gradient)"
-        stroke="#0b1220"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M112 190c-12-18-26-30-42-34-10-2-20 4-22 14-2 8 2 16 6 24l30 66c4 8 6 18 6 28v18h36l-12-68c-2-12-8-24-12-34z"
-        fill="url(#limb-gradient)"
-        stroke="#0b1220"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M208 190c12-18 26-30 42-34 10-2 20 4 22 14 2 8-2 16-6 24l-30 66c-4 8-6 18-6 28v18h-36l12-68c2-12 8-24 12-34z"
-        fill="url(#limb-gradient)"
-        stroke="#0b1220"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M132 366c-18 4-28 22-26 42l16 124h52l-12-122c-2-16-12-32-30-44z"
-        fill="url(#limb-gradient)"
-        stroke="#0b1220"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M188 366c18 4 28 22 26 42l-16 124h-52l12-122c2-16 12-32 30-44z"
-        fill="url(#limb-gradient)"
-        stroke="#0b1220"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="M94 530h62l-6 20H82z" fill="#0f172a" opacity="0.85" />
-      <path d="M164 530h62l-6 20h-68z" fill="#0f172a" opacity="0.85" />
-
-      <g strokeLinecap="round" strokeLinejoin="round" fontFamily="'Noto Sans KR', sans-serif">
-        <g opacity={isActive(1) ? 1 : 0.18}>
-          <line x1="118" y1="170" x2="202" y2="170" stroke="#ef4444" strokeWidth="6" />
-          <text x="160" y="158" textAnchor="middle" fontSize="18" fontWeight="700" fill="#ef4444">1</text>
-        </g>
-        <g opacity={isActive(2) ? 1 : 0.18}>
-          <ellipse cx="160" cy="228" rx="66" ry="46" fill="none" stroke="#2563eb" strokeWidth="4" strokeDasharray="12 8" />
-          <text x="234" y="234" textAnchor="middle" fontSize="18" fontWeight="700" fill="#2563eb">2</text>
-        </g>
-        <g opacity={isActive(3) ? 1 : 0.18}>
-          <ellipse cx="160" cy="314" rx="48" ry="34" fill="none" stroke="#16a34a" strokeWidth="4" strokeDasharray="10 6" />
-          <text x="216" y="320" textAnchor="middle" fontSize="18" fontWeight="700" fill="#16a34a">3</text>
-        </g>
-        <g opacity={isActive(4) ? 1 : 0.18}>
-          <path d="M118 178L88 300" stroke="#f97316" strokeWidth="4" />
-          <text x="96" y="236" textAnchor="middle" fontSize="18" fontWeight="700" fill="#f97316">4</text>
-        </g>
-        <g opacity={isActive(5) ? 1 : 0.18}>
-          <path d="M160 184v216" stroke="#a855f7" strokeWidth="4" strokeDasharray="14 8" />
-          <text x="172" y="292" fontSize="18" fontWeight="700" fill="#a855f7">5</text>
-        </g>
-        <g opacity={isActive(6) ? 1 : 0.18}>
-          <ellipse cx="160" cy="356" rx="58" ry="42" fill="none" stroke="#ec4899" strokeWidth="4" strokeDasharray="14 8" />
-          <text x="230" y="360" textAnchor="middle" fontSize="18" fontWeight="700" fill="#ec4899">6</text>
-        </g>
-        <g opacity={isActive(7) ? 1 : 0.18}>
-          <ellipse cx="160" cy="402" rx="48" ry="34" fill="none" stroke="#eab308" strokeWidth="4" strokeDasharray="12 8" />
-          <text x="214" y="408" textAnchor="middle" fontSize="18" fontWeight="700" fill="#eab308">7</text>
-        </g>
-        <g opacity={isActive(8) ? 1 : 0.18}>
-          <path d="M160 260v108" stroke="#6366f1" strokeWidth="4" />
-          <text x="172" y="320" fontSize="18" fontWeight="700" fill="#6366f1">8</text>
-        </g>
-        <g opacity={isActive(9) ? 1 : 0.18}>
-          <path d="M160 260v250" stroke="#14b8a6" strokeWidth="4" strokeDasharray="16 10" />
-          <text x="172" y="420" fontSize="18" fontWeight="700" fill="#14b8a6">9</text>
-        </g>
-        <g opacity={isActive(10) ? 1 : 0.18}>
-          <path d="M160 260v94" stroke="#f43f5e" strokeWidth="4" />
-          <text x="172" y="306" fontSize="18" fontWeight="700" fill="#f43f5e">10</text>
-        </g>
-      </g>
-    </svg>
-  );
-};
-
 export default function BodyMeasurements() {
   const { user } = useAuth();
   const router = useRouter();
@@ -133,35 +10,35 @@ export default function BodyMeasurements() {
     <div className="relative min-h-screen overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-hero-radial" />
       <div className="absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-primary-200/40 via-transparent to-transparent" />
-      
+
       {/* Navigation */}
       <nav className="sticky top-0 z-50 border-b border-white/40 bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <Link href="/products" className="flex min-w-0 items-center gap-3">
             <div className="flex items-center min-w-0">
-              <img 
-                src="/rhythm-logo.svg" 
-                alt="Rhythm 로고" 
+              <img
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-6 sm:h-7 w-auto max-w-[160px] object-contain"
               />
             </div>
             <div className="hidden sm:block">
-              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">Elysian Flow</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">리듬아뜰리에</p>
               <p className="text-sm font-semibold text-neutral-900">신체 사이즈 측정법</p>
             </div>
           </Link>
           <div className="flex items-center gap-4 text-sm font-medium text-neutral-600">
-            <Link 
+            <Link
               href={user?.email === "admin@rhythm.com" ? "/admin" : "/products"}
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
-                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") || 
+                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") ||
                 (user?.email !== "admin@rhythm.com" && router.pathname === "/products") ? "bg-neutral-900 text-white" : ""
               }`}
             >
               홈
             </Link>
-            <Link 
-              href="/products" 
+            <Link
+              href="/products"
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
                 router.pathname === "/products" ? "bg-neutral-900 text-white" : ""
               }`}
@@ -249,12 +126,16 @@ export default function BodyMeasurements() {
             {/* 상체 측정법 */}
             <div className="glass-panel rounded-3xl p-8">
               <h2 className="text-2xl font-semibold text-neutral-900 mb-6">상체 측정법</h2>
-              
+
               {/* 상체 이미지 */}
               <div className="relative mb-8">
                 <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8 text-center">
-                  <div className="relative mx-auto w-full max-w-xl">
-                    <MeasurementSilhouette emphasize={[1, 2, 3, 4, 5]} className="h-auto w-full" />
+                  <div className="relative mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-inner">
+                    <img
+                      src="/body-measurement-guide.png"
+                      alt="여성 신체 위에 어깨, 가슴, 허리, 팔, 상의 길이 측정 위치가 표시된 안내 그림"
+                      className="h-auto w-full"
+                    />
                   </div>
                 </div>
               </div>
@@ -306,12 +187,16 @@ export default function BodyMeasurements() {
             {/* 하체 측정법 */}
             <div className="glass-panel rounded-3xl p-8">
               <h2 className="text-2xl font-semibold text-neutral-900 mb-6">하체 측정법</h2>
-              
+
               {/* 하체 이미지 */}
               <div className="relative mb-8">
                 <div className="bg-gradient-to-br from-pink-50 to-orange-50 rounded-2xl p-8 text-center">
-                  <div className="relative mx-auto w-full max-w-xl">
-                    <MeasurementSilhouette emphasize={[6, 7, 8, 9, 10]} className="h-auto w-full" />
+                  <div className="relative mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-inner">
+                    <img
+                      src="/body-measurement-guide.png"
+                      alt="여성 신체 위에 엉덩이, 허벅지, 밑위, 바지, 치마 길이 측정 위치가 표시된 안내 그림"
+                      className="h-auto w-full"
+                    />
                   </div>
                 </div>
               </div>

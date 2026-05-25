@@ -37,7 +37,7 @@ export default function ProductDetail() {
   const [userInfo, setUserInfo] = useState<UserProfile | null>(null)
   const [orderQuantities, setOrderQuantities] = useState<{[color: string]: {[size: string]: number}}>({})
   const [selectedColor, setSelectedColor] = useState<string>("")
-  
+
   const [isOrdering, setIsOrdering] = useState(false)
   const { user } = useUser()
 
@@ -84,7 +84,7 @@ export default function ProductDetail() {
     setOrderQuantities(prev => {
       // 새로운 상태 객체 생성
       const newState: {[color: string]: {[size: string]: number}} = {}
-      
+
       // 기존 모든 색상 데이터 복사 (완전히 새로운 객체로)
       for (const existingColor in prev) {
         newState[existingColor] = {}
@@ -92,13 +92,13 @@ export default function ProductDetail() {
           newState[existingColor][existingSize] = prev[existingColor][existingSize]
         }
       }
-      
+
       // 현재 색상의 데이터 업데이트
       if (!newState[color]) {
         newState[color] = {}
       }
       newState[color][size] = quantity
-      
+
       return newState
     })
   }
@@ -110,7 +110,7 @@ export default function ProductDetail() {
 
   // 모든 색상의 총 주문 수량 확인
   const hasAnyQuantity = () => {
-    return Object.values(orderQuantities).some(colorQuantities => 
+    return Object.values(orderQuantities).some(colorQuantities =>
       Object.values(colorQuantities).some(qty => qty > 0)
     )
   }
@@ -139,7 +139,7 @@ export default function ProductDetail() {
 
     try {
       let orderCount = 0
-      
+
       // 모든 색상과 사이즈 조합으로 주문 생성
       for (const [color, colorQuantities] of Object.entries(orderQuantities)) {
         for (const [size, quantity] of Object.entries(colorQuantities)) {
@@ -211,14 +211,14 @@ export default function ProductDetail() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/products" className="flex min-w-0 items-center gap-3">
             <div className="flex items-center min-w-0">
-              <img 
-                src="/rhythm-logo.svg" 
-                alt="Rhythm 로고" 
+              <img
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-6 sm:h-7 w-auto max-w-[160px] object-contain"
               />
             </div>
             <div className="hidden sm:block">
-              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">Elysian Flow</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">리듬아뜰리에</p>
               <p className="text-sm font-semibold text-neutral-900">제품 상세</p>
             </div>
           </Link>
@@ -345,7 +345,7 @@ export default function ProductDetail() {
                       </h3>
                       <p className="text-neutral-600 text-sm">각 색상마다 다른 사이즈와 수량을 선택할 수 있습니다</p>
                     </div>
-                    
+
                     {/* 색상 선택 버튼들 */}
                     <div className="mb-6">
                       <h3 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center">
@@ -360,7 +360,7 @@ export default function ProductDetail() {
                           const colorQuantities = orderQuantities[color] || {}
                           const hasQuantity = Object.values(colorQuantities).some(qty => qty > 0)
                           const totalQuantity = Object.values(colorQuantities).reduce((sum, qty) => sum + qty, 0)
-                          
+
                           return (
                             <button
                               key={`color-btn-${colorIndex}`}
@@ -401,13 +401,13 @@ export default function ProductDetail() {
                           </div>
                         </div>
                         <p className="mb-4 text-xs text-neutral-500">이 색상에 필요한 사이즈별 수량을 조절하세요.</p>
-                        
+
                         {availableSizes.length > 0 && (
                           <div className="space-y-2">
                             {availableSizes.map((size: string, sizeIndex: number) => {
                               // 선택된 색상의 특정 사이즈 수량을 안전하게 가져오기
                               const currentQuantity = (orderQuantities[selectedColor] && orderQuantities[selectedColor][size]) || 0
-                              
+
                               return (
                                 <div key={`size-${selectedColor}-${sizeIndex}`} className="flex items-center justify-between rounded-2xl border border-neutral-200/60 bg-white/80 px-4 py-3">
                                   <span className="text-sm font-semibold text-neutral-700">{size}</span>
@@ -451,9 +451,9 @@ export default function ProductDetail() {
                           const colorQuantities = orderQuantities[color] || {}
                           const hasQuantity = Object.values(colorQuantities).some(qty => qty > 0)
                           const totalQuantity = Object.values(colorQuantities).reduce((sum, qty) => sum + qty, 0)
-                          
+
                           if (!hasQuantity) return null
-                          
+
                           return (
                             <div key={`status-${colorIndex}`} className="flex items-center justify-between rounded-2xl border border-green-200/70 bg-green-50/80 px-4 py-3">
                               <div className="flex items-center">
@@ -523,9 +523,9 @@ export default function ProductDetail() {
                       {availableColors.map((color: string, colorIndex: number) => {
                         const colorQuantities = orderQuantities[color] || {}
                         const hasColorQuantity = Object.values(colorQuantities).some(qty => qty > 0)
-                        
+
                         if (!hasColorQuantity) return null
-                        
+
                         return (
                           <div key={`order-summary-${colorIndex}-${color}`} className="rounded-2xl border border-neutral-200/60 bg-white/80 px-4 py-3">
                             <div className="mb-2 flex items-center">
@@ -535,9 +535,9 @@ export default function ProductDetail() {
                             <div className="ml-5 space-y-1">
                               {availableSizes.map((size: string, sizeIndex: number) => {
                                 const quantity = colorQuantities[size] || 0
-                                
+
                                 if (quantity <= 0) return null
-                                
+
                                 return (
                                   <div key={`order-size-${colorIndex}-${sizeIndex}-${size}`} className="flex items-center justify-between">
                                     <span className="text-neutral-500">{size} 사이즈</span>
@@ -585,7 +585,7 @@ export default function ProductDetail() {
                       </>
                     )}
                   </button>
-                  
+
                   {/* 주문 조건 안내 */}
                   {!hasAnyQuantity() && (
                     <p className="mt-3 text-center text-xs text-neutral-500">주문 전 최소 한 개 이상의 수량을 지정해주세요.</p>
@@ -605,7 +605,7 @@ export default function ProductDetail() {
                 </div>
                 <div>
                   <h3 className="text-2xl font-semibold text-neutral-900">로그인이 필요합니다</h3>
-                  <p className="mt-2 text-sm text-neutral-500">맞춤 주문을 진행하려면 먼저 Elysian Flow 계정으로 로그인해 주세요.</p>
+                  <p className="mt-2 text-sm text-neutral-500">맞춤 주문을 진행하려면 먼저 리듬아뜰리에 계정으로 로그인해 주세요.</p>
                 </div>
               </div>
               <Link

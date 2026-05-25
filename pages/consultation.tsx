@@ -50,7 +50,7 @@ export default function Consultation() {
       };
 
       await addDoc(collection(db, "consultations"), consultationData);
-      
+
       alert("상담 문의가 성공적으로 전송되었습니다!\n빠른 시일 내에 연락드리겠습니다.");
       router.push("/products");
     } catch (error) {
@@ -73,35 +73,35 @@ export default function Consultation() {
     <div className="relative min-h-screen overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-hero-radial" />
       <div className="absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-primary-200/40 via-transparent to-transparent" />
-      
+
       {/* Navigation */}
       <nav className="sticky top-0 z-50 border-b border-white/40 bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <Link href="/products" className="flex min-w-0 items-center gap-3">
             <div className="flex items-center min-w-0">
-              <img 
-                src="/rhythm-logo.svg" 
-                alt="Rhythm 로고" 
+              <img
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-6 sm:h-7 w-auto max-w-[160px] object-contain"
               />
             </div>
             <div className="hidden sm:block">
-              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">Elysian Flow</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">리듬아뜰리에</p>
               <p className="text-sm font-semibold text-neutral-900">상담 문의</p>
             </div>
           </Link>
           <div className="flex items-center gap-4 text-sm font-medium text-neutral-600">
-            <Link 
+            <Link
               href={user?.email === "admin@rhythm.com" ? "/admin" : "/products"}
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
-                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") || 
+                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") ||
                 (user?.email !== "admin@rhythm.com" && router.pathname === "/products") ? "bg-neutral-900 text-white" : ""
               }`}
             >
               홈
             </Link>
-            <Link 
-              href="/products" 
+            <Link
+              href="/products"
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
                 router.pathname === "/products" ? "bg-neutral-900 text-white" : ""
               }`}

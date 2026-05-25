@@ -179,13 +179,13 @@ export default function ProductsPage() {
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <div className="flex items-center">
               <img
-                src="/Elysian_logo.png"
-                alt="Elysian Flow 로고"
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-9 w-auto max-w-[160px] object-contain drop-shadow-[0_8px_16px_rgba(79,70,229,0.25)]"
               />
             </div>
             <div className="hidden sm:block">
-              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">Elysian Flow</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">리듬아뜰리에</p>
               <p className="text-sm font-semibold text-neutral-900">Atelier &amp; Textiles</p>
             </div>
           </Link>
@@ -255,7 +255,7 @@ export default function ProductsPage() {
           <h1 className="mt-6 text-4xl font-semibold text-neutral-900 sm:text-5xl">
             무대 위 감각을 살리는
             <br />
-            Elysian Flow 카탈로그
+            리듬아뜰리에 카탈로그
           </h1>
           <p className="mt-4 text-base text-neutral-600 sm:text-lg">
             팀의 에너지와 콘셉트에 맞춘 맞춤형 디자인부터, 빠르게 선택할 수 있는 스테디셀러 제품까지 모두 만나보세요.

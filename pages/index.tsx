@@ -77,28 +77,28 @@ export default function Home() {
         <header className="flex items-center justify-between">
           <Link href="/" className="flex min-w-0 items-center gap-3 text-neutral-900">
             <div className="flex items-center">
-              <img 
-                src="/Elysian_logo.png" 
-                alt="Elysian Flow 로고" 
+              <img
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-12 sm:h-16 w-auto max-w-[240px] object-contain drop-shadow-[0_12px_24px_rgba(79,70,229,0.25)]"
               />
             </div>
             <div className="hidden sm:block">
               <p className="text-sm uppercase tracking-[0.35em] text-neutral-500">Dance Wear</p>
-              <h1 className="text-xl font-semibold text-gradient">Elysian Flow</h1>
+              <h1 className="text-xl font-semibold text-gradient">리듬아뜰리에</h1>
             </div>
           </Link>
           <div className="hidden items-center gap-6 text-sm font-medium text-neutral-600 md:flex">
-            <Link 
-              href="/products" 
+            <Link
+              href="/products"
               className={`transition-colors ${
                 router.pathname === "/products" ? "text-primary-600 font-semibold" : "hover:text-primary-600"
               }`}
             >
               제품 보기
             </Link>
-            <Link 
-              href="/body-measurements" 
+            <Link
+              href="/body-measurements"
               className={`transition-colors ${
                 router.pathname === "/body-measurements" ? "text-primary-600 font-semibold" : "hover:text-primary-600"
               }`}
@@ -133,8 +133,8 @@ export default function Home() {
                   <div className="relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-primary-500 via-secondary-400 to-primary-400 shadow-[0_26px_56px_-28px_rgba(147,51,234,0.55)] sm:h-44 sm:w-44">
                     <div className="absolute inset-[6px] rounded-[26px] bg-white/85 backdrop-blur-sm" />
                     <img
-                      src="/Elysian_logo.png"
-                      alt="Elysian Flow 시그니처 로고"
+                      src="/rhythm-atelier-logo.svg"
+                      alt="리듬아뜰리에 시그니처 로고"
                       className="relative z-10 h-[88%] w-[88%] object-contain"
                     />
                   </div>
@@ -142,7 +142,7 @@ export default function Home() {
                 <div className="max-w-2xl space-y-5 text-center md:text-left">
                   <p className="text-xs font-semibold uppercase tracking-[0.45em] text-primary-500">Brand Signature</p>
                   <div className="space-y-3">
-                    <h3 className="text-3xl font-semibold text-neutral-900 md:text-[2.3rem]">Elysian Flow Identity</h3>
+                    <h3 className="text-3xl font-semibold text-neutral-900 md:text-[2.3rem]">리듬아뜰리에 소개</h3>
                     <p className="text-sm text-neutral-600 md:text-base">
                       라인댄스 팀을 위한 맞춤형 무대 의상, 흐르는 실루엣과 섬세한 디테일을 로고 한 장 안에 담았어요.
                       새틴 드레이프처럼 부드러운 곡선을 살리기 위해 여백을 정돈해 뮤즈의 몸짓을 더 선명하게 드러냅니다.
@@ -178,7 +178,7 @@ export default function Home() {
                     <br className="hidden md:inline" /> 맞춤형 댄스웨어
                   </h2>
                   <p className="max-w-xl text-lg text-neutral-600">
-                    Elysian Flow의 디자이너와 장인이 함께 만드는 하이앤드 공연 의상. 팀의 개성과 퍼포먼스를 극대화하는 디자인을 경험해 보세요.
+                    리듬아뜰리에의 디자이너와 장인이 함께 만드는 하이앤드 공연 의상. 팀의 개성과 퍼포먼스를 극대화하는 디자인을 경험해 보세요.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -209,7 +209,7 @@ export default function Home() {
                         />
                       ))}
                     </div>
-                    <p className="text-sm text-neutral-600">500+ 팀이 Elysian Flow를 선택했어요</p>
+                    <p className="text-sm text-neutral-600">500+ 팀이 리듬아뜰리에를 선택했어요</p>
                   </div>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function Home() {
                       <p className="text-sm text-neutral-600">
                         &ldquo;움직임 하나하나가 빛나도록 구성된 패턴과 비딩 디테일이 공연 내내 관객의 시선을 사로잡았어요.&rdquo;
                       </p>
-                      <p className="mt-4 text-sm font-semibold text-neutral-900">- Elysian Flow 디자이너 팀</p>
+                      <p className="mt-4 text-sm font-semibold text-neutral-900">- 리듬아뜰리에 디자이너 팀</p>
                     </div>
                   </div>
                 </div>
@@ -280,7 +280,7 @@ export default function Home() {
             <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:items-center">
               <div className="space-y-6">
                 <p className="text-sm font-semibold uppercase tracking-[0.35em] text-primary-600">PROCESS</p>
-                <h3 className="text-3xl font-semibold text-neutral-900 md:text-4xl">Elysian Flow와 함께하는 제작 여정</h3>
+                <h3 className="text-3xl font-semibold text-neutral-900 md:text-4xl">리듬아뜰리에와 함께하는 제작 여정</h3>
                 <p className="text-sm leading-relaxed text-neutral-600">
                   상담부터 피팅, 납품까지 전 과정을 전문가가 동행해요. 일정 관리와 스타일 컨설팅까지 한 번에 해결하세요.
                 </p>
@@ -300,7 +300,7 @@ export default function Home() {
             <p className="text-sm font-semibold uppercase tracking-[0.35em] text-neutral-500">Ready to shine</p>
             <h3 className="mt-4 text-3xl font-semibold text-neutral-900 md:text-4xl">팀의 시그니처 무드를 만들어 볼까요?</h3>
             <p className="mt-4 text-base text-neutral-600 md:text-lg">
-              Elysian Flow 컨설턴트와의 30분 스타일링 세션으로 첫 경험을 시작해 보세요.
+              리듬아뜰리에 컨설턴트와의 30분 스타일링 세션으로 첫 경험을 시작해 보세요.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Link
@@ -321,7 +321,7 @@ export default function Home() {
 
         <footer className="mt-24 border-t border-white/40 pt-10 text-sm text-neutral-500">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <p>© {new Date().getFullYear()} Elysian Flow Dance Wear. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} 리듬아뜰리에. All rights reserved.</p>
             <div className="flex gap-6">
               <Link href="/products" className="hover:text-primary-600 transition-colors">제품</Link>
               <Link href={user ? "/consultation" : "/login"} className="hover:text-primary-600 transition-colors">

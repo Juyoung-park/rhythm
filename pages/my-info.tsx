@@ -78,7 +78,7 @@ export default function MyInfoPage() {
     waist: "",
     hip: ""
   });
-  
+
   const [bodyMeasurementsForm, setBodyMeasurementsForm] = useState({
     shoulderWidth: "",
     waistCircumference: "",
@@ -95,7 +95,7 @@ export default function MyInfoPage() {
     waist: "",
     hip: "",
   });
-  
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -158,14 +158,14 @@ export default function MyInfoPage() {
         id: doc.id,
         ...doc.data()
       })) as Order[];
-      
+
       // 클라이언트에서 정렬
       ordersData.sort((a, b) => {
         const dateA = a.createdAt?.toDate?.() || new Date(0);
         const dateB = b.createdAt?.toDate?.() || new Date(0);
         return dateB.getTime() - dateA.getTime();
       });
-      
+
       setOrders(ordersData);
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -257,13 +257,13 @@ export default function MyInfoPage() {
       updateData.updatedAt = new Date();
 
       await updateDoc(doc(db, "users", info.id), updateData);
-      
+
       // 로컬 상태 업데이트
       setInfo({
         ...info,
         ...updateData
       });
-      
+
       setIsEditingBodyMeasurements(false);
       alert("신체 사이즈가 저장되었습니다.");
     } catch (error) {
@@ -293,7 +293,7 @@ export default function MyInfoPage() {
       // 숫자 필드들은 값이 있을 때만 추가
       const numericFields = [
         'shoulderWidth',
-        'waistCircumference', 
+        'waistCircumference',
         'bustCircumference',
         'hipCircumference',
         'sleeveLength',
@@ -319,7 +319,7 @@ export default function MyInfoPage() {
       });
 
       await updateDoc(doc(db, "users", user.uid), updateData);
-      
+
       // 정보 새로고침
       await fetchUserInfo();
       setIsEditing(false);
@@ -391,23 +391,23 @@ export default function MyInfoPage() {
     if (!confirm("이 주문을 취소하시겠습니까?")) {
       return;
     }
-    
+
     try {
       const orderRef = doc(db, "orders", orderId);
       await updateDoc(orderRef, {
         status: "cancelled",
         updatedAt: new Date()
       });
-      
+
       // 로컬 상태 업데이트
-      setOrders(prevOrders => 
-        prevOrders.map(order => 
-          order.id === orderId 
+      setOrders(prevOrders =>
+        prevOrders.map(order =>
+          order.id === orderId
             ? { ...order, status: "cancelled" }
             : order
         )
       );
-      
+
       alert("주문이 취소되었습니다.");
     } catch (error: any) {
       console.error("Error cancelling order:", error);
@@ -419,16 +419,16 @@ export default function MyInfoPage() {
     if (!confirm("이 주문을 완전히 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) {
       return;
     }
-    
+
     try {
       const orderRef = doc(db, "orders", orderId);
       await deleteDoc(orderRef);
-      
+
       // 로컬 상태에서 제거
-      setOrders(prevOrders => 
+      setOrders(prevOrders =>
         prevOrders.filter(order => order.id !== orderId)
       );
-      
+
       alert("주문이 삭제되었습니다.");
     } catch (error: any) {
       console.error("Error deleting order:", error);
@@ -445,29 +445,29 @@ export default function MyInfoPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <div className="flex items-center min-w-0">
-              <img 
-                src="/rhythm-logo.svg" 
-                alt="Rhythm 로고" 
+              <img
+                src="/rhythm-atelier-logo.svg"
+                alt="리듬아뜰리에 로고"
                 className="h-6 sm:h-7 w-auto max-w-[160px] object-contain"
               />
             </div>
             <div className="hidden sm:block">
-              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">Elysian Flow</p>
+              <p className="text-xs uppercase tracking-[0.35em] text-neutral-500">리듬아뜰리에</p>
               <p className="text-sm font-semibold text-neutral-900">내 정보 센터</p>
             </div>
           </Link>
           <div className="flex items-center gap-4 text-sm font-medium text-neutral-600">
-            <Link 
+            <Link
               href={user?.email === "admin@rhythm.com" ? "/admin" : "/products"}
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
-                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") || 
+                (user?.email === "admin@rhythm.com" && router.pathname === "/admin") ||
                 (user?.email !== "admin@rhythm.com" && router.pathname === "/products") ? "bg-neutral-900 text-white" : ""
               }`}
             >
               홈
             </Link>
-            <Link 
-              href="/products" 
+            <Link
+              href="/products"
               className={`hidden rounded-full px-4 py-2 transition hover:bg-neutral-900 hover:text-white md:block ${
                 router.pathname === "/products" ? "bg-neutral-900 text-white" : ""
               }`}
@@ -507,7 +507,7 @@ export default function MyInfoPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/70 px-4 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary-600">
             Profile hub
           </div>
-          <h1 className="mt-6 text-4xl font-semibold text-neutral-900">Elysian Flow Profile Studio</h1>
+          <h1 className="mt-6 text-4xl font-semibold text-neutral-900">리듬아뜰리에 내 정보</h1>
           <p className="mt-3 text-base text-neutral-600">팀 맞춤 제작을 위한 내 정보와 주문 내역을 한 곳에서 관리하세요.</p>
         </div>
 
@@ -1056,7 +1056,7 @@ export default function MyInfoPage() {
                       </div>
                     )}
                   </div>
-                  
+
                   {(!info.shoulderWidth && !info.bustCircumference && !info.waistCircumference && !info.hipCircumference) && (
                     <div className="text-center py-8">
                       <p className="text-gray-500 mb-4">아직 입력된 신체 사이즈가 없습니다.</p>
@@ -1190,7 +1190,7 @@ export default function MyInfoPage() {
                           )}
                         </div>
                       </div>
-                      
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div className="space-y-2">
                           <div className="flex items-center text-neutral-600">
@@ -1236,7 +1236,7 @@ export default function MyInfoPage() {
                           </div>
                         </div>
                       )}
-                      
+
                       {order.status === "completed" && (
                         <div className="mt-4 rounded-2xl border border-green-200/70 bg-green-50/80 p-4">
                           <div className="flex items-center text-green-700">
