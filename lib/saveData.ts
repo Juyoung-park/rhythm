@@ -1,0 +1,98 @@
+import { collection, deleteField, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { db } from "./firebase";
+import { toCustomerMeasure, type MeasureKey, type Measurements, type Status } from "./orders";
+
+export interface OrderInput {
+  productName: string;
+  selectedColor: string;
+  selectedSize: string;
+  quantity: number;
+  productPrice?: number;
+  specialRequests: string;
+  orderDate: string;
+  dueDate: string;
+  paid?: boolean;
+  measurements: Measurements;
+  status: Status;
+}
+
+const customerMeasures = (values: Measurements) =>
+  Object.fromEntries(Object.entries(values).map(([key, value]) => [key, toCustomerMeasure(key as MeasureKey, value as string)]));
+
+/** 주문과 손님의 기본 치수를 함께 저장한다. 둘 중 하나만 저장되는 일은 없다. */
+export async function saveOrder(
+  customer: { id: string; name?: string; phone?: string; email?: string },
+  input: OrderInput,
+  orderId: string | null,
+  customerMeasureChanges: Measurements,
+) {
+  const batch = writeBatch(db);
+  const { productPrice, orderDate, dueDate, paid, ...rest } = input;
+  if (orderId) {
+    batch.update(doc(db, "orders", orderId), {
+      ...rest,
+      productPrice: productPrice ?? deleteField(),
+      orderDate: orderDate || deleteField(),
+      dueDate: dueDate || deleteField(),
+      ...(paid === undefined ? {} : { paid }),
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    batch.set(doc(collection(db, "orders")), {
+      ...rest,
+      ...(productPrice === undefined ? {} : { productPrice }),
+      ...(dueDate ? { dueDate } : {}),
+      orderDate,
+      paid: paid ?? false,
+      source: "verbal",
+      customerId: customer.id,
+      customerName: customer.name ?? "",
+      customerPhone: customer.phone ?? "",
+      customerEmail: customer.email ?? "",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+  if (Object.keys(customerMeasureChanges).length) {
+    batch.update(doc(db, "users", customer.id), { ...customerMeasures(customerMeasureChanges), updatedAt: serverTimestamp() });
+  }
+  await batch.commit();
+}
+
+export const updateOrder = (id: string, changes: { status?: Status; paid?: boolean }) =>
+  updateDoc(doc(db, "orders", id), { ...changes, updatedAt: serverTimestamp() });
+
+export interface CustomerInput {
+  name: string;
+  phone: string;
+  organization: string;
+  address: string;
+  size: string;
+  additionalInfo: string;
+}
+
+export async function saveCustomer(id: string | null, input: CustomerInput, measurements: Measurements, cleared: MeasureKey[]) {
+  const ref = id ? doc(db, "users", id) : doc(collection(db, "users"));
+  const batch = writeBatch(db);
+  const data = { ...input, ...customerMeasures(measurements), updatedAt: serverTimestamp() };
+  if (id) batch.update(ref, { ...data, ...Object.fromEntries(cleared.map((key) => [key, deleteField()])) });
+  else batch.set(ref, { ...data, email: "", createdAt: serverTimestamp() });
+  await batch.commit();
+  return ref.id;
+}
+
+/** 고객, 주문, 상품, 상담을 파일 하나로 내려받는다. */
+export async function downloadBackup() {
+  const names = ["users", "orders", "products", "consultations"];
+  const snaps = await Promise.all(names.map((name) => getDocs(collection(db, name))));
+  const data = Object.fromEntries(names.map((name, i) => [name, snaps[i].docs.map((d) => ({ id: d.id, data: d.data() }))]));
+  const now = new Date();
+  const json = JSON.stringify({ exportedAt: now.toISOString(), ...data });
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `rhythm-backup-${now.toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return names.map((name, i) => ({ name, count: snaps[i].size }));
+}

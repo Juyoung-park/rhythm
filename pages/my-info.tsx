@@ -1,6 +1,7 @@
 // src/pages/my-info.tsx
 
 import { useState, useEffect } from "react";
+import { normalizeStatus, STATUS_LABEL } from "../lib/orders";
 import { useUser } from "../context/UserContext";
 import { db } from "../lib/firebase";
 import { doc, setDoc, getDoc, collection, query, where, orderBy, getDocs, updateDoc, deleteDoc } from "firebase/firestore";
@@ -363,17 +364,10 @@ export default function MyInfoPage() {
   }
 
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending": return "대기중";
-      case "processing": return "제작중";
-      case "completed": return "완료";
-      default: return status;
-    }
-  };
+  const getStatusText = (status: string) => STATUS_LABEL[normalizeStatus(status)];
 
   const getStatusColor = (status: string) => {
-    switch (status) {
+    switch (normalizeStatus(status)) {
       case "pending":
         return "border border-yellow-200/70 bg-yellow-50/80 text-yellow-700";
       case "processing":

@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
+  measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
+} from "../lib/orders.ts";
+
+const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
+
+test("임시 전화번호는 없는 번호로 본다", () => {
+  for (const phone of ["01000000000", "010-0000-0000", "0100000000", "", undefined]) assert.equal(realPhone(phone), "");
+  assert.equal(formatPhone("01012345678"), "010-1234-5678");
+  assert.equal(realPhone("010-1000-0000"), "01010000000");
+});
+
+test("이름, 초성, 소속, 전화번호로 찾는다", () => {
+  const c = { id: "1", name: "홍길동", organization: "가나다 팀", phone: "01012345678" };
+  for (const q of ["길동", "ㅎㄱㄷ", "가나다팀", "5678", ""]) assert.ok(matchesSearch(c, q), q);
+  for (const q of ["9999", "ㅋ", "-"]) assert.ok(!matchesSearch(c, q), q);
+  assert.ok(!matchesSearch({ id: "2", name: "가", phone: "01000000000" }, "0000"));
+});
+
+test("옛 기록의 입력일을 주문일로 쓰지 않는다", () => {
+  const created = stamp("2025-11-23T03:00:00Z");
+  assert.equal(orderDay({ id: "a", createdAt: created }), "");
+  assert.equal(orderDay({ id: "b", orderDate: "2025-3-2", createdAt: created }), "2025-03-02");
+  assert.equal(orderDay({ id: "c", deliveryAddress: "", createdAt: created }), "2025-11-23");
+});
+
+test("최신 주문이 먼저, 날짜 모르는 주문은 뒤로", () => {
+  const list = [
+    { id: "unknown", createdAt: stamp("2025-11-23T00:00:00Z") },
+    { id: "old", orderDate: "2024-05-01" },
+    { id: "saved", orderDate: "2026-01-01", createdAt: stamp("2026-01-01T00:00:00Z") },
+    { id: "justNow", orderDate: "2026-01-01", createdAt: null },
+  ];
+  assert.deepEqual(list.sort(byNewest).map((o) => o.id), ["justNow", "saved", "old", "unknown"]);
+});
+
+test("주문을 손님에게 붙이되 동명이인은 섞지 않는다", () => {
+  const customers = [
+    { id: "a", name: "홍길동", phone: "01011112222" },
+    { id: "b", name: "김하나", phone: "01000000000" },
+    { id: "c", name: "김하나", phone: "" },
+  ];
+  const groups = groupOrders(customers, [
+    { id: "1", customerId: "a", customerName: "다른이름" },
+    { id: "2", customerId: "gone", customerName: "홍길동", customerPhone: "010-1111-2222" },
+    { id: "3", customerId: "gone", customerName: "홍길동", customerPhone: "01099998888" },
+    { id: "4", customerName: "김하나", customerPhone: "01000000000" },
+  ]);
+  assert.deepEqual(groups.get("a")?.map((o) => o.id).sort(), ["1", "2"]);
+  assert.equal(groups.get("b"), undefined);
+  assert.equal(groups.get("c"), undefined);
+});
+
+test("치수와 금액, 상태", () => {
+  assert.deepEqual(cleanMeasurements({ waistCircumference: 72, hipCircumference: 0, sleeveLength: "7부", etc: 1 }), { waistCircumference: "72", sleeveLength: "7부" });
+  assert.deepEqual(invalidMeasures({ waistCircumference: "칠십", pantsLength: "92.5", sleeveLength: "7부" }), ["waistCircumference"]);
+  assert.ok(measuresFor("통바지").includes("pantsLength"));
+  assert.ok(measuresFor("1단 스커트 + 속바지").includes("skirtLength"));
+  assert.ok(measuresFor("리본 티셔츠").includes("topLength"));
+  assert.equal(parsePrice("30,000원"), 30000);
+  assert.equal(parsePrice(""), undefined);
+  assert.equal(normalizeStatus("delivered"), "completed");
+  assert.equal(normalizeStatus("confirmed"), "pending");
+});

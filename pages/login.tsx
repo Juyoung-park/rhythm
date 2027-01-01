@@ -449,12 +449,6 @@ export default function LoginPage() {
                   <div className="space-y-2 text-sm text-red-600">
                     <p className="font-semibold">로그인에 실패했습니다.</p>
                     <p>{error}</p>
-                    {error.includes("Firebase") && (
-                      <Link href="/firebase-test" className="inline-flex items-center gap-2 text-xs font-semibold text-red-500">
-                        Firebase 연결 테스트하기
-                        <span aria-hidden>→</span>
-                      </Link>
-                    )}
                   </div>
                 </div>
               </div>
@@ -608,23 +602,9 @@ export default function LoginPage() {
                 <Link href="/products" className="text-neutral-500 transition hover:text-primary-600">
                   제품 둘러보기
                 </Link>
-                <span className="text-neutral-300">•</span>
-                <Link href="/firebase-status" className="text-neutral-500 transition hover:text-primary-600">
-                  시스템 상태
-                </Link>
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-yellow-200/70 bg-yellow-50/80 p-5 text-left text-sm text-yellow-800">
-              <h3 className="text-sm font-semibold text-yellow-900">Firebase 설정이 필요하신가요?</h3>
-              <ul className="mt-3 space-y-1 text-xs text-yellow-700">
-                <li>1. <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" className="underline">Firebase Console</a> 방문</li>
-                <li>2. 프로젝트 `rhythmdancewear-a88d4` 선택</li>
-                <li>3. Firestore Database 생성 (테스트 모드)</li>
-                <li>4. Authentication → Email/Password 활성화</li>
-                <li>5. <Link href="/firebase-test" className="underline">Firebase 테스트</Link> 실행</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>

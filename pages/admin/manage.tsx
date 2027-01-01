@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useUser } from "../context/UserContext";
+import { useAdmin } from "../../lib/useAdmin";
+import { normalizeStatus, STATUS_LABEL, type Status } from "../../lib/orders";
 import { useRouter } from "next/router";
-import { db } from "../lib/firebase";
+import { db } from "../../lib/firebase";
 import { collection, getDocs, query, orderBy, doc, updateDoc, deleteDoc, addDoc, where, serverTimestamp, deleteField, onSnapshot } from "firebase/firestore";
-import { handleLogout } from "../lib/auth";
+import { handleLogout } from "../../lib/auth";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
@@ -89,9 +90,8 @@ interface Order {
 
 // Force client-side rendering
 const AdminPage = () => {
-  const { user } = useUser();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("products");
+  const [activeTab, setActiveTab] = useState(router.query.tab === "consultations" ? "consultations" : "products");
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -195,25 +195,13 @@ const AdminPage = () => {
     additionalInfo: ""
   });
 
-  // Wait for router to be ready
-  if (!router.isReady) {
-    return <div className="p-4">로딩 중...</div>;
-  }
-
   useEffect(() => {
-    if (user === undefined) return;
-    
-    if (!user || user.email !== "admin@rhythm.com") {
-      router.push("/login");
-      return;
-    }
-
     // Set up real-time listeners
     const cleanup = fetchData();
     
     // Cleanup function to unsubscribe from listeners
     return cleanup;
-  }, [user, router]);
+  }, []);
 
   const fetchOrders = async () => {
     try {
@@ -331,9 +319,9 @@ const AdminPage = () => {
           id: doc.id,
           ...data,
           // 제품 정보가 있으면 최신 정보 사용, 없으면 주문에 저장된 정보 사용
-          productName: productInfo?.name || data.productName || "제품 정보 없음",
+          productName: data.productName || productInfo?.name || "제품 정보 없음",
           productImageUrl: productInfo?.imageUrl || "",
-          productPrice: productInfo?.price || data.productPrice
+          productPrice: data.productPrice
         };
       }) as Order[];
       
@@ -467,54 +455,6 @@ const AdminPage = () => {
   };
 
   // 제품 정보가 변경될 때 관련 주문들의 제품 정보도 업데이트
-  const updateOrdersWithProductInfo = async (productId: string, productInfo: { productName: string, productImageUrl?: string, productPrice?: number }) => {
-    try {
-      console.log(`Updating orders for product ${productId} with info:`, productInfo);
-      
-      // 해당 제품과 관련된 모든 주문 찾기
-      const ordersQuery = query(
-        collection(db, "orders"),
-        where("productId", "==", productId)
-      );
-      const ordersSnapshot = await getDocs(ordersQuery);
-      
-      // 각 주문의 제품 정보 업데이트
-      const updatePromises = ordersSnapshot.docs.map(async (orderDoc) => {
-        const orderData = orderDoc.data();
-        const updateData: any = {
-          productName: productInfo.productName,
-          updatedAt: serverTimestamp()
-        };
-        
-        // 이미지 URL이 변경된 경우에만 업데이트
-        if (productInfo.productImageUrl !== undefined) {
-          updateData.productImageUrl = productInfo.productImageUrl;
-        }
-        
-        // 제품 가격이 변경된 경우에만 업데이트
-        if (productInfo.productPrice !== undefined) {
-          updateData.productPrice = productInfo.productPrice;
-        }
-        
-        console.log(`Updating order ${orderDoc.id} with:`, updateData);
-        return updateDoc(doc(db, "orders", orderDoc.id), updateData);
-      });
-      
-      await Promise.all(updatePromises);
-      console.log(`Updated ${ordersSnapshot.docs.length} orders for product ${productId}`);
-      
-      // 로컬 주문 상태도 업데이트
-      setOrders(orders.map(order => 
-        order.productId && order.productId === productId 
-          ? { ...order, ...productInfo }
-          : order
-      ));
-      
-    } catch (error) {
-      console.error("Error updating orders with product info:", error);
-    }
-  };
-
   const handleUpdateProduct = async () => {
     if (!editingProduct) return;
     
@@ -577,13 +517,6 @@ const AdminPage = () => {
       
       console.log("Final update data:", finalUpdateData);
       await updateDoc(productRef, finalUpdateData);
-      
-      // 해당 제품과 관련된 모든 주문의 제품 정보 업데이트
-      await updateOrdersWithProductInfo(editingProduct.id, {
-        productName: finalUpdateData.name,
-        productImageUrl: finalUpdateData.imageUrl,
-        productPrice: finalUpdateData.price
-      });
       
       // 로컬 상태 업데이트
       setProducts(products.map(p => 
@@ -1012,7 +945,7 @@ const AdminPage = () => {
       quantity: order.quantity || 1,
       productPrice: order.productPrice ? order.productPrice.toString() : "",
       specialRequests: order.specialRequests || "",
-      status: order.status || "pending"
+      status: normalizeStatus(order.status)
     });
   };
 
@@ -1232,14 +1165,6 @@ const AdminPage = () => {
     );
   });
 
-  if (user === undefined) {
-    return <div className="p-4">로딩 중...</div>;
-  }
-
-  if (!user || user.email !== "admin@rhythm.com") {
-    return <div className="p-4">관리자 권한이 필요합니다.</div>;
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
@@ -1261,7 +1186,7 @@ const AdminPage = () => {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <Link href="/products" className="text-2xl font-bold text-purple-600">리듬아뜰리에</Link>
-              <span className="ml-2 text-gray-600">관리자</span>
+              <Link href="/admin" className="ml-2 text-gray-600 underline">주문 받기 화면으로</Link>
             </div>
             <div className="flex items-center space-x-4">
               <Link 
@@ -1352,12 +1277,6 @@ const AdminPage = () => {
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-semibold">제품 관리</h2>
                 <div className="flex space-x-2">
-                  <Link
-                    href="/admin/add-test-product"
-                    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-                  >
-                    테스트 제품 추가
-                  </Link>
                   <Link
                     href="/admin/add-product"
                     className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"
@@ -1528,14 +1447,12 @@ const AdminPage = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.productName}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                            order.status === "pending" ? "bg-yellow-100 text-yellow-800" :
-                            order.status === "processing" ? "bg-blue-100 text-blue-800" :
-                            order.status === "completed" ? "bg-green-100 text-green-800" :
+                            normalizeStatus(order.status) === "pending" ? "bg-yellow-100 text-yellow-800" :
+                            normalizeStatus(order.status) === "processing" ? "bg-blue-100 text-blue-800" :
+                            normalizeStatus(order.status) === "completed" ? "bg-green-100 text-green-800" :
                             "bg-gray-100 text-gray-800"
                           }`}>
-                            {order.status === "pending" ? "대기중" :
-                             order.status === "processing" ? "제작중" :
-                             order.status === "completed" ? "완료" : order.status}
+                            {STATUS_LABEL[normalizeStatus(order.status)]}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1543,13 +1460,11 @@ const AdminPage = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <select
-                            value={order.status}
+                            value={normalizeStatus(order.status)}
                             onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
                             className="border border-gray-300 rounded px-2 py-1 text-sm"
                           >
-                            <option value="pending">대기중</option>
-                            <option value="processing">제작중</option>
-                            <option value="completed">완료</option>
+                            {(Object.keys(STATUS_LABEL) as Status[]).map((value) => <option key={value} value={value}>{STATUS_LABEL[value]}</option>)}
                           </select>
                         </td>
                       </tr>
@@ -2583,14 +2498,12 @@ const AdminPage = () => {
                         </div>
                         <div className="text-right">
                           <span className={`px-3 py-1 text-xs font-medium rounded-full ${
-                            order.status === "pending" ? "bg-yellow-100 text-yellow-800" :
-                            order.status === "processing" ? "bg-blue-100 text-blue-800" :
-                            order.status === "completed" ? "bg-green-100 text-green-800" :
+                            normalizeStatus(order.status) === "pending" ? "bg-yellow-100 text-yellow-800" :
+                            normalizeStatus(order.status) === "processing" ? "bg-blue-100 text-blue-800" :
+                            normalizeStatus(order.status) === "completed" ? "bg-green-100 text-green-800" :
                             "bg-gray-100 text-gray-800"
                           }`}>
-                            {order.status === "pending" ? "대기중" :
-                             order.status === "processing" ? "제작중" :
-                             order.status === "completed" ? "완료" : order.status}
+                            {STATUS_LABEL[normalizeStatus(order.status)]}
                           </span>
                         </div>
                       </div>
@@ -2695,7 +2608,7 @@ const AdminPage = () => {
                             <svg className="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
-                            <span>상태: {order.status === "pending" ? "대기중" : order.status === "processing" ? "제작중" : order.status === "completed" ? "완료" : order.status}</span>
+                            <span>상태: {STATUS_LABEL[normalizeStatus(order.status)]}</span>
                           </div>
                         </div>
                       </div>
@@ -2959,9 +2872,7 @@ const AdminPage = () => {
                   onChange={(e) => setCustomerOrderForm({...customerOrderForm, status: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
-                  <option value="pending">대기중</option>
-                  <option value="processing">제작중</option>
-                  <option value="completed">완료</option>
+                  {(Object.keys(STATUS_LABEL) as Status[]).map((value) => <option key={value} value={value}>{STATUS_LABEL[value]}</option>)}
                 </select>
               </div>
             </div>
@@ -3060,6 +2971,12 @@ const AdminPage = () => {
 };
 
 // Export with dynamic import to ensure client-side rendering
-export default dynamic(() => Promise.resolve(AdminPage), {
+const GuardedAdminPage = () => {
+  const isAdmin = useAdmin();
+  const { isReady } = useRouter();
+  return isAdmin && isReady ? <AdminPage /> : <div className="p-4">로딩 중...</div>;
+};
+
+export default dynamic(() => Promise.resolve(GuardedAdminPage), {
   ssr: false
 }); 

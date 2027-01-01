@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useUser } from "../../context/UserContext";
+import { useAdmin } from "../../lib/useAdmin";
+import { normalizeStatus, STATUS_LABEL, type Status } from "../../lib/orders";
 import { db } from "../../lib/firebase";
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from "firebase/firestore";
 import { handleLogout } from "../../lib/auth";
@@ -22,30 +23,16 @@ interface Order {
 }
 
 export default function AdminOrdersPage() {
-  const { user } = useUser();
+  const isAdmin = useAdmin();
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // 관리자 권한 확인
   useEffect(() => {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-    if (user.email !== "admin@rhythm.com") {
-      router.push("/");
-      return;
-    }
-  }, [user, router]);
-
-  useEffect(() => {
-    if (user?.email === "admin@rhythm.com") {
-      fetchOrders();
-    }
-  }, [user]);
+    if (isAdmin) fetchOrders();
+  }, [isAdmin]);
 
   const fetchOrders = async () => {
     try {
@@ -156,40 +143,18 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending": return "대기중";
-      case "confirmed": return "확정됨";
-      case "in_production": return "제작중";
-      case "shipped": return "배송중";
-      case "delivered": return "배송완료";
-      case "cancelled": return "취소됨";
-      default: return status;
-    }
-  };
+  const getStatusText = (status: string) => STATUS_LABEL[normalizeStatus(status)];
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending": return "bg-yellow-100 text-yellow-800";
-      case "confirmed": return "bg-blue-100 text-blue-800";
-      case "in_production": return "bg-purple-100 text-purple-800";
-      case "shipped": return "bg-indigo-100 text-indigo-800";
-      case "delivered": return "bg-green-100 text-green-800";
-      case "cancelled": return "bg-red-100 text-red-800";
-      default: return "bg-gray-100 text-gray-800";
-    }
-  };
+  const getStatusColor = (status: string) => ({
+    pending: "bg-yellow-100 text-yellow-800",
+    processing: "bg-purple-100 text-purple-800",
+    completed: "bg-green-100 text-green-800",
+    cancelled: "bg-red-100 text-red-800",
+  })[normalizeStatus(status)];
 
-  const statusOptions = [
-    { value: "pending", label: "대기중" },
-    { value: "confirmed", label: "확정됨" },
-    { value: "in_production", label: "제작중" },
-    { value: "shipped", label: "배송중" },
-    { value: "delivered", label: "배송완료" },
-    { value: "cancelled", label: "취소됨" }
-  ];
+  const statusOptions = (Object.keys(STATUS_LABEL) as Status[]).map((value) => ({ value, label: STATUS_LABEL[value] }));
 
-  if (!user || user.email !== "admin@rhythm.com") {
+  if (!isAdmin) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
@@ -337,7 +302,7 @@ export default function AdminOrdersPage() {
                     <div className="flex flex-col space-y-2">
                       <label className="text-xs font-medium text-gray-700">상태 변경:</label>
                       <select
-                        value={order.status}
+                        value={normalizeStatus(order.status)}
                         onChange={(e) => updateOrderStatus(order.id, e.target.value)}
                         disabled={updatingOrder === order.id}
                         className="text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-purple-500"

@@ -277,20 +277,6 @@ export default function ProductsPage() {
               <div className="space-y-2 text-sm">
                 <h3 className="text-base font-semibold text-red-700">제품을 불러오는 중 문제가 발생했어요</h3>
                 <p className="text-red-600">{error}</p>
-                {error.includes("권한") && (
-                  <div className="rounded-2xl border border-yellow-200 bg-yellow-50/80 p-4 text-xs leading-relaxed text-yellow-700">
-                    <p className="font-semibold text-yellow-800">Firebase Firestore 보안 규칙 수정 방법</p>
-                    <p className="mt-1">1. Firebase Console → Firestore Database → Rules</p>
-                    <p className="mt-1">2. 아래 규칙으로 업데이트</p>
-                    <code className="mt-2 block rounded-lg bg-yellow-100 px-3 py-2 text-[11px] font-semibold text-yellow-900">
-                      allow read, write: if true;
-                    </code>
-                  </div>
-                )}
-                <Link href="/firebase-test" className="inline-flex items-center gap-2 text-sm font-semibold text-red-600">
-                  연결 상태 다시 확인하기
-                  <span aria-hidden>→</span>
-                </Link>
               </div>
             </div>
           </div>
