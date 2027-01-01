@@ -248,6 +248,45 @@ export function sortCustomers(customers: Customer[], grouped: Map<string, Order[
   );
 }
 
+export interface CustomerGroup {
+  label: string;
+  customers: Customer[];
+}
+
+const byName = (a: Customer, b: Customer): number => text(a.name).trim().localeCompare(text(b.name).trim(), "ko", { numeric: true });
+const PLAIN: Record<string, string> = { ㄲ: "ㄱ", ㄸ: "ㄷ", ㅃ: "ㅂ", ㅆ: "ㅅ", ㅉ: "ㅈ" };
+
+/** 이름의 가나다 순. 첫 글자의 초성마다 묶고, 한글이 아닌 이름은 맨 뒤 "기타"로 모은다. */
+export function groupByInitial(customers: Customer[]): CustomerGroup[] {
+  const groups = new Map<string, Customer[]>();
+  for (const customer of [...customers].sort(byName)) {
+    const first = initials(text(customer.name).trim().slice(0, 1));
+    const label = /^[ㄱ-ㅎ]$/.test(first) ? PLAIN[first] ?? first : "기타";
+    groups.set(label, [...(groups.get(label) ?? []), customer]);
+  }
+  const rank = (label: string) => (label === "기타" ? 99 : CHOSEONG.indexOf(label));
+  return [...groups].map(([label, list]) => ({ label, customers: list })).sort((a, b) => rank(a.label) - rank(b.label));
+}
+
+export const NO_ORGANIZATION = "소속 없음";
+
+/** 소속의 가나다 순. 띄어쓰기만 다른 소속은 하나로 묶고 많이 쓴 표기로 보여 준다. */
+export function groupByOrganization(customers: Customer[]): CustomerGroup[] {
+  const groups = new Map<string, { names: Map<string, number>; customers: Customer[] }>();
+  for (const customer of [...customers].sort(byName)) {
+    const name = text(customer.organization).trim();
+    const key = name.replace(/\s/g, "").toLowerCase();
+    const group = groups.get(key) ?? { names: new Map<string, number>(), customers: [] as Customer[] };
+    group.names.set(name, (group.names.get(name) ?? 0) + 1);
+    group.customers.push(customer);
+    groups.set(key, group);
+  }
+  return [...groups]
+    .map(([key, group]) => ({ key, label: key ? [...group.names].sort((a, b) => b[1] - a[1])[0][0] : NO_ORGANIZATION, customers: group.customers }))
+    .sort((a, b) => Number(!a.key) - Number(!b.key) || a.label.localeCompare(b.label, "ko", { numeric: true }))
+    .map(({ label, customers: list }) => ({ label, customers: list }));
+}
+
 export const ORDER_VIEWS = ["pending", "processing", "unpaid", "completed", "cancelled", "all"] as const;
 export type OrderView = (typeof ORDER_VIEWS)[number];
 export const VIEW_LABEL: Record<OrderView, string> = {
