@@ -35,9 +35,9 @@ export function useShopData(enabled: boolean) {
     };
     const stops = [
       onSnapshot(collection(db, "users"), (snap) => {
-        // 관리자 자신의 문서는 손님이 아니라 설정이다.
+        // 관리자 자신의 문서에는 설정도 들어 있다. 설정만 있으면 손님으로 세지 않고, 손님 정보도 있으면 함께 보여 준다.
         const own = auth.currentUser?.uid;
-        setCustomers(snap.docs.filter((d) => d.id !== own).map((d) => ({ ...d.data(), id: d.id })));
+        setCustomers(snap.docs.filter((d) => d.id !== own || Object.keys(d.data()).some((key) => key !== "extraOrganizations")).map((d) => ({ ...d.data(), id: d.id })));
         setExtraOrganizations(snap.docs.find((d) => d.id === own)?.data().extraOrganizations ?? []);
       }, onError),
       onSnapshot(collection(db, "orders"), (snap) => setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id }))), onError),
