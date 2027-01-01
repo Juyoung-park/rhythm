@@ -274,12 +274,14 @@ export function groupByInitial(customers: Customer[]): CustomerGroup[] {
 
 export const NO_ORGANIZATION = "소속 없음";
 
+const organizationKey = (name: string): string => name.replace(/\s/g, "").toLowerCase();
+
 /** 소속의 가나다 순. 띄어쓰기만 다른 소속은 하나로 묶고 많이 쓴 표기로 보여 준다. */
 export function groupByOrganization(customers: Customer[]): CustomerGroup[] {
   const groups = new Map<string, { names: Map<string, number>; customers: Customer[] }>();
   for (const customer of [...customers].sort(byName)) {
     const name = text(customer.organization).trim();
-    const key = name.replace(/\s/g, "").toLowerCase();
+    const key = organizationKey(name);
     const group = groups.get(key) ?? { names: new Map<string, number>(), customers: [] as Customer[] };
     group.names.set(name, (group.names.get(name) ?? 0) + 1);
     group.customers.push(customer);
@@ -290,6 +292,14 @@ export function groupByOrganization(customers: Customer[]): CustomerGroup[] {
     .sort((a, b) => Number(!a.key) - Number(!b.key) || a.label.localeCompare(b.label, "ko", { numeric: true }))
     .map(({ label, customers: list }) => ({ label, customers: list }));
 }
+
+/** 고를 수 있는 소속 이름, 가나다 순 */
+export const organizationNames = (customers: Customer[]): string[] =>
+  groupByOrganization(customers).map((group) => group.label).filter((label) => label !== NO_ORGANIZATION);
+
+/** 띄어쓰기나 대소문자만 다른 소속이 이미 있으면 그 이름을 돌려준다. */
+export const sameOrganization = (names: string[], name: string): string | undefined =>
+  names.find((item) => organizationKey(item) === organizationKey(name));
 
 export const ORDER_VIEWS = ["pending", "processing", "unpaid", "completed", "cancelled", "all"] as const;
 export type OrderView = (typeof ORDER_VIEWS)[number];

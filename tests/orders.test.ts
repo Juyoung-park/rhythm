@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
   measureSummary, measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
-  groupByInitial, groupByOrganization, inView, sortCustomers,
+  groupByInitial, groupByOrganization, inView, organizationNames, sameOrganization, sortCustomers,
 } from "../lib/orders.ts";
 
 const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
@@ -93,6 +93,13 @@ test("손님을 소속별로 묶고 소속 없는 손님은 맨 뒤에 둔다", 
     { id: "4", name: "가", organization: "가람팀" }, { id: "5", name: "라", organization: " 가람팀 " },
   ]);
   assert.deepEqual(groups.map((g) => [g.label, g.customers.map((c) => c.id)]), [["가람팀", ["4", "2", "5"]], ["하늘팀", ["1"]], ["소속 없음", ["3"]]]);
+});
+
+test("소속 목록은 중복 없이 나오고 띄어쓰기만 다른 새 소속은 있는 이름을 쓴다", () => {
+  const names = organizationNames([{ id: "1", organization: "하늘팀" }, { id: "2", organization: "가람 팀" }, { id: "3", organization: "가람 팀" }, { id: "4", organization: "가람팀" }, { id: "5" }]);
+  assert.deepEqual(names, ["가람 팀", "하늘팀"]);
+  assert.equal(sameOrganization(names, " 가람팀 "), "가람 팀");
+  assert.equal(sameOrganization(names, "바다팀"), undefined);
 });
 
 test("숫자로 적힌 치수에만 cm를 붙인다", () => {
