@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  cleanMeasurements, formatDay, formatWon, invalidMeasures, measureLabel, measuresFor, measureSummary, mostUsed,
-  normalizeStatus, orderDay, parsePrice, SIZES, STATUS_LABEL, toDateKey,
+  cleanMeasurements, formatDay, formatWon, invalidMeasures, measureLabel, measuresFor, mostUsed,
+  normalizeStatus, orderDay, parsePrice, SIZES, STATUS_LABEL, toDateKey, withUnit,
   type Customer, type MeasureKey, type Measurements, type Order, type Status,
 } from "../../lib/orders";
 import { deleteOrder, saveOrder, type OrderInput } from "../../lib/saveData";
 import MeasureInputs from "../MeasureInputs";
+import MeasureTable from "../MeasureTable";
 import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "../ui";
 
 interface Props {
@@ -121,9 +122,9 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
   };
 
   if (checking) {
-    const rows: [string, string][] = [
+    const rows: [string, ReactNode][] = [
       ["옷", product], ["색상", color || "안 적음"], ["사이즈", size || "안 적음"],
-      ["치수", measureSummary(orderMeasures) || "안 적음"], ["수량", `${quantity}벌`],
+      ["치수", Object.keys(orderMeasures).length ? <MeasureTable key="m" values={orderMeasures} /> : "안 적음"], ["수량", `${quantity}벌`],
       ["금액", priceNumber ? `${formatWon(priceNumber * quantity)}${quantity > 1 ? ` (한 벌 ${formatWon(priceNumber)})` : ""}` : "안 적음"],
       ...(paid === undefined ? [] : [["입금", paid ? "받음" : "아직"] as [string, string]]),
       ...(dueDate ? [["완성 예정", formatDay(dueDate)] as [string, string]] : []),
@@ -138,7 +139,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
           {rows.map(([label, value]) => (
             <div key={label} className="flex gap-4 py-3 text-xl">
               <dt className="w-24 shrink-0 text-muted">{label}</dt>
-              <dd className="min-w-0 whitespace-pre-wrap break-words font-bold">{value}</dd>
+              <dd className="min-w-0 flex-1 whitespace-pre-wrap break-words font-bold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -147,7 +148,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
             <input type="checkbox" checked={updateCustomer} onChange={(e) => setUpdateCustomer(e.target.checked)} className="mt-1 h-7 w-7 shrink-0 accent-ink" />
             <span>
               <b>다음부터도 이 치수로 쓰기</b>
-              <span className="block">{changedMeasures.map((key) => `${measureLabel(key)} ${savedMeasures[key]} → ${orderMeasures[key]}`).join(", ")}</span>
+              <span className="block">{changedMeasures.map((key) => `${measureLabel(key)} ${withUnit(savedMeasures[key])} → ${withUnit(orderMeasures[key])}`).join(", ")}</span>
             </span>
           </label>
         )}
@@ -176,6 +177,12 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
         <Chips label="자주 쓰는 색상" options={colorChips} value={color} onPick={setColor} />
       </div>
 
+      <div>
+        <h3 className="text-lg font-bold">사이즈</h3>
+        <Chips label="사이즈" options={sizeChips} value={size} onPick={(value) => setSize(value === size ? "" : value)} />
+        {!allSizes && <Button kind="plain" className="!px-0" onClick={() => setAllSizes(true)}>다른 사이즈 보기</Button>}
+      </div>
+
       {(product.trim() || editing) && (
         <div>
           <h3 className="mb-2 text-lg font-bold">치수 (cm)</h3>
@@ -183,12 +190,6 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
           <MeasureInputs keys={needed} values={measures} saved={editing ? undefined : savedMeasures} onChange={(key, value) => setMeasures((prev) => ({ ...prev, [key]: value }))} />
         </div>
       )}
-
-      <div>
-        <h3 className="text-lg font-bold">사이즈</h3>
-        <Chips label="사이즈" options={sizeChips} value={size} onPick={(value) => setSize(value === size ? "" : value)} />
-        {!allSizes && <Button kind="plain" className="!px-0" onClick={() => setAllSizes(true)}>다른 사이즈 보기</Button>}
-      </div>
 
       <div>
         <h3 className="text-lg font-bold">수량</h3>

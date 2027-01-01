@@ -127,9 +127,13 @@ export function invalidMeasures(values: Measurements): MeasureKey[] {
 export const measureLabel = (key: MeasureKey): string =>
   MEASURES.find((m) => m.key === key)?.label ?? key;
 
+/** "72", "60/65"처럼 숫자로만 적힌 치수에만 cm를 붙인다. "7부"는 그대로 둔다. */
+export const needsUnit = (value?: string): boolean => /^\d+(\.\d+)?([/~-]\d+(\.\d+)?)?$/.test(text(value));
+export const withUnit = (value?: string): string => `${text(value)}${needsUnit(value) ? "cm" : ""}`;
+
 export function measureSummary(values: Measurements): string {
   return MEASURES.filter(({ key }) => values[key])
-    .map(({ key, label }) => `${label} ${values[key]}`)
+    .map(({ key, label }) => `${label} ${withUnit(values[key])}`)
     .join(" · ");
 }
 

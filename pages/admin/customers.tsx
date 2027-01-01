@@ -5,8 +5,9 @@ import CustomerForm from "../../components/admin/CustomerForm";
 import CustomerList from "../../components/admin/CustomerList";
 import OrderCard from "../../components/admin/OrderCard";
 import OrderForm from "../../components/admin/OrderForm";
+import MeasureTable from "../../components/MeasureTable";
 import { Button, Card, SearchInput } from "../../components/ui";
-import { cleanMeasurements, formatPhone, matchesSearch, measureSummary, sortCustomers } from "../../lib/orders";
+import { cleanMeasurements, formatPhone, matchesSearch, sortCustomers } from "../../lib/orders";
 import { one } from "../../lib/query";
 
 export default function CustomersPage() {
@@ -55,6 +56,7 @@ export default function CustomersPage() {
     );
   } else if (customer) {
     const phone = formatPhone(customer.phone);
+    const measures = cleanMeasurements(customer);
     detail = (
       <div className="space-y-4">
         <Card>
@@ -66,9 +68,11 @@ export default function CustomersPage() {
             </button>
           )}
           {phone && <a href={`tel:${phone}`} className="block min-h-12 py-2 text-lg text-ink underline underline-offset-4">{phone} 전화하기</a>}
-          <p className="mt-1 text-lg">
-            <b>저장된 치수</b> {measureSummary(cleanMeasurements(customer)) || "없음"}{customer.size && ` · 사이즈 ${customer.size}`}
-          </p>
+          <div className="my-3">
+            {customer.size || Object.keys(measures).length
+              ? <MeasureTable values={measures} size={customer.size} />
+              : <p className="text-lg text-muted">저장된 치수가 없어요.</p>}
+          </div>
           {customer.address && <p className="mt-1 text-lg"><b>주소</b> {customer.address}</p>}
           {customer.additionalInfo && <p className="mt-2 whitespace-pre-wrap rounded-md bg-surface p-3 text-lg">{customer.additionalInfo}</p>}
           <Button kind="plain" className="!px-0" onClick={() => go({ c: customer.id, form: "customer" })}>손님 정보 고치기</Button>

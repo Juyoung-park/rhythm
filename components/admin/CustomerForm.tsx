@@ -86,11 +86,11 @@ export default function CustomerForm({ customer, initialName = "", customers, on
       </div>
       {more ? (
         <>
+          <Field label="사이즈" value={form.size} onChange={(e) => set("size")(e.target.value)} placeholder="예: L, 77" />
           <div>
             <h3 className="mb-2 text-lg font-bold">치수 (cm)</h3>
             <MeasureInputs keys={MEASURES.map((m) => m.key)} values={measures} onChange={(key, value) => setMeasures((prev) => ({ ...prev, [key]: value }))} />
           </div>
-          <Field label="사이즈" value={form.size} onChange={(e) => set("size")(e.target.value)} placeholder="예: L, 77" />
           <Field label="주소" value={form.address} onChange={(e) => set("address")(e.target.value)} />
           <Field label="차량번호" value={form.carNumber} onChange={(e) => set("carNumber")(e.target.value)} />
           <label className="block">

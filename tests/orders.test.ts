@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
-  measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
+  measureSummary, measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
   groupByInitial, groupByOrganization, inView, sortCustomers,
 } from "../lib/orders.ts";
 
@@ -93,4 +93,8 @@ test("손님을 소속별로 묶고 소속 없는 손님은 맨 뒤에 둔다", 
     { id: "4", name: "가", organization: "가람팀" }, { id: "5", name: "라", organization: " 가람팀 " },
   ]);
   assert.deepEqual(groups.map((g) => [g.label, g.customers.map((c) => c.id)]), [["가람팀", ["4", "2", "5"]], ["하늘팀", ["1"]], ["소속 없음", ["3"]]]);
+});
+
+test("숫자로 적힌 치수에만 cm를 붙인다", () => {
+  assert.equal(measureSummary({ waistCircumference: "72.5", sleeveLength: "7부", skirtLength: "60/65" }), "허리 72.5cm · 소매 7부 · 치마길이 60/65cm");
 });
