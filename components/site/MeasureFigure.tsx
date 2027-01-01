@@ -56,10 +56,15 @@ function Figure({ title, src, viewBox, alt, children }: { title: string; src: st
 
 export function FrontFigure() {
   return (
-    <Figure title="앞모습" src="/measure-front.webp" viewBox="212 190 600 1150" alt="앞모습에 앞 목선 둘레, 소매 길이, 팔 둘레, 앞 암홀둘레, 가슴둘레, 앞 상의 길이, 허리와 엉덩이 둘레, 허리부터 재는 길이를 번호로 표시한 그림">
+    <Figure title="앞모습" src="/measure-front.webp" viewBox="212 190 600 1150" alt="앞모습에 앞 목선 둘레와 V넥 선, 소매 길이, 팔 둘레, 앞 암홀둘레, 가슴둘레, 앞 상의 길이, 허리와 엉덩이 둘레, 허리부터 재는 길이를 번호로 표시한 그림">
       <Guide y={WL} from={535} to={790} /><Guide y={HL} from={566} to={672} /><Guide y={KNEE} from={528} to={712} />
       <Guide y={ANKLE} from={495} to={752} /><Guide y={FLOOR} from={515} to={790} />
       <Line k="topFront" d={`M446 266V${MHL + 4}`} /><Line k="neckFront" d="M403 245Q446 287 489 245" />
+      {/* V넥 상의의 목선. 재는 항목이 아니라 모양만 보여 주므로 번호가 없다. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M403 245L446 329L489 245" stroke="#fff" strokeWidth={7} />
+        <path d="M403 245L446 329L489 245" stroke={guideColor("neckFront")} strokeWidth={3.5} strokeDasharray="10 8" />
+      </g>
       <Line k="sleeve" d="M322 272C286 292 284 400 272 490C264 560 258 600 256 652" />
       <Line k="elbowLength" d="M322 272C300 300 302 400 297 470" />
       <Line k="upperArm" d="M304 378H342" /><Line k="elbow" d="M293 470H334" /><Line k="wrist" d="M256 652H312" />
