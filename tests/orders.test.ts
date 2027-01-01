@@ -98,9 +98,9 @@ test("손님을 소속별로 묶고 소속 없는 손님은 맨 뒤에 둔다", 
 
 test("소속 목록은 중복 없이 나오고 띄어쓰기만 다른 새 소속은 있는 이름을 쓴다", () => {
   const names = organizationNames([{ id: "1", organization: "하늘팀" }, { id: "2", organization: "가람 팀" }, { id: "3", organization: "가람 팀" }, { id: "4", organization: "가람팀" }, { id: "5" }]);
-  assert.deepEqual(names, ["가람 팀", "하늘팀"]);
-  assert.equal(sameOrganization(names, " 가람팀 "), "가람 팀");
-  assert.equal(sameOrganization(names, "바다팀"), undefined);
+  assert.deepEqual(names.general, ["가람 팀", "하늘팀"]);
+  assert.equal(sameOrganization(names.general, " 가람팀 "), "가람 팀");
+  assert.equal(sameOrganization(names.general, "바다팀"), undefined);
 });
 
 test("숫자로 적힌 치수에만 cm를 붙인다", () => {
@@ -116,4 +116,14 @@ test("옷 이름과 색상을 그림 종류와 색으로 바꾼다", () => {
   assert.deepEqual(garmentColors("모름"), []);
   assert.equal(garmentPrint("검정 장미무늬"), "print");
   assert.equal(garmentPrint("파랑 반짝이"), "shine");
+});
+
+test("소속을 컨트리클럽과 일반으로 나누고 저장된 묶음을 먼저 따른다", () => {
+  const names = organizationNames([
+    { id: "1", organization: "논현동" }, { id: "2", organization: "수원 지부" }, { id: "3", organization: "하늘팀" },
+    { id: "4", organization: "바다팀", organizationType: "country" }, { id: "5", organization: "바다팀" }, { id: "6", organization: "과천", organizationType: "general" },
+  ]);
+  assert.deepEqual(names.general, ["과천", "하늘팀"]);
+  for (const name of ["논현동", "수원 지부", "바다팀", "인천지부"]) assert.ok(names.country.includes(name), name);
+  for (const name of ["수원지부", "과천"]) assert.ok(!names.country.includes(name), name);
 });

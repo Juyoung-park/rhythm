@@ -9,6 +9,7 @@ export interface Customer {
   phone?: string;
   email?: string;
   organization?: string;
+  organizationType?: string;
   address?: string;
   size?: string;
   additionalInfo?: string;
@@ -293,9 +294,31 @@ export function groupByOrganization(customers: Customer[]): CustomerGroup[] {
     .map(({ label, customers: list }) => ({ label, customers: list }));
 }
 
-/** 고를 수 있는 소속 이름, 가나다 순 */
-export const organizationNames = (customers: Customer[]): string[] =>
-  groupByOrganization(customers).map((group) => group.label).filter((label) => label !== NO_ORGANIZATION);
+export type OrganizationType = "country" | "general";
+export const TYPE_LABEL: Record<OrganizationType, string> = { country: "컨트리클럽", general: "일반" };
+/** 컨트리클럽이지만 어느 지부인지 모를 때의 소속 이름 */
+export const UNKNOWN_BRANCH = "컨트리클럽";
+
+// 어머니의 메모에 적힌 컨트리클럽 지부. 아직 손님이 없어도 고를 수 있게 한다.
+const BRANCHES = ["인천지부", "인천 연수구지부", "수원지부", "논현동", "과천", "용인 수지", "서초지부", "위례행정", "동대문지부", "포항지회", "대구지부"];
+
+/** 소속이 어느 묶음인지. 손님에게 저장된 값 가운데 많은 쪽을 따르고, 없으면 이름으로 정한다. */
+export function organizationType(group: CustomerGroup): OrganizationType {
+  const saved = mostUsed(group.customers.map((c) => c.organizationType)).find((value) => value in TYPE_LABEL);
+  if (saved) return saved as OrganizationType;
+  return /컨트리/.test(group.label) || sameOrganization(BRANCHES, group.label) ? "country" : "general";
+}
+
+/** 고를 수 있는 소속 이름, 묶음마다 가나다 순 */
+export function organizationNames(customers: Customer[]): Record<OrganizationType, string[]> {
+  const names: Record<OrganizationType, string[]> = { country: [], general: [] };
+  const groups = groupByOrganization(customers).filter((group) => group.label !== NO_ORGANIZATION);
+  for (const group of groups) names[organizationType(group)].push(group.label);
+  const used = groups.map((group) => group.label);
+  names.country.push(...BRANCHES.filter((branch) => !sameOrganization(used, branch)));
+  names.country.sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
+  return names;
+}
 
 /** 띄어쓰기나 대소문자만 다른 소속이 이미 있으면 그 이름을 돌려준다. */
 export const sameOrganization = (names: string[], name: string): string | undefined =>

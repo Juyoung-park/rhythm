@@ -6,12 +6,13 @@ import CustomerForm from "../../components/admin/CustomerForm";
 import CustomerList from "../../components/admin/CustomerList";
 import OrderForm from "../../components/admin/OrderForm";
 import { Button, SearchInput } from "../../components/ui";
-import { matchesSearch, sortCustomers } from "../../lib/orders";
+import { matchesSearch, sortCustomers, TYPE_LABEL, type CustomerGroup, type OrganizationType } from "../../lib/orders";
 import { one } from "../../lib/query";
+import { moveOrganization } from "../../lib/saveData";
 
 export default function CustomersPage() {
   const router = useRouter();
-  const { customers, orders, grouped, notify } = useAdminData();
+  const { customers, orders, grouped, notify, setError } = useAdminData();
   const [search, setSearch] = useState(() => one(router.query.q));
 
   const customerId = one(router.query.c);
@@ -26,6 +27,17 @@ export default function CustomersPage() {
   const history = (customer && grouped.get(customer.id)) ?? [];
   const base = orders.find((o) => o.id === orderId);
   const showDetail = !!(customerId || form);
+
+  const move = async (group: CustomerGroup, type: OrganizationType) => {
+    if (!navigator.onLine) return setError("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러주세요.");
+    const ids = group.customers.map((c) => c.id);
+    const run = (to: OrganizationType, undo?: () => void) =>
+      moveOrganization(ids, to).then(() => notify(`'${group.label}'을(를) ${TYPE_LABEL[to]}으로 옮겼어요.`, undo)).catch((e) => {
+        console.error("소속 옮기기 실패:", e);
+        setError("옮기지 못했어요. 다시 눌러주세요.");
+      });
+    await run(type, () => run(type === "country" ? "general" : "country"));
+  };
 
   let detail = (
     <p className="hidden bg-surface p-10 text-center text-xl text-muted md:block">
@@ -74,7 +86,7 @@ export default function CustomersPage() {
         <section className={`space-y-4 ${showDetail ? "hidden md:block" : ""}`}>
           <SearchInput label="손님 찾기" value={search} placeholder="손님 이름이나 소속" onChange={setSearch} />
           <Button kind="outline" className="w-full" onClick={() => go({ form: "customer" })}>+ 새 손님</Button>
-          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} />
+          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} onMove={move} />
           {search && found.length === 0 && <p className="text-lg">찾는 손님이 없어요. 새 손님으로 적어주세요.</p>}
         </section>
         <div>{detail}</div>
