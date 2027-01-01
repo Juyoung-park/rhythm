@@ -50,7 +50,7 @@ service cloud.firestore {
 ### 6단계: 관리자 계정 생성
 1. `http://localhost:3000/login` 방문
 2. 이메일: `admin@rhythm.com`
-3. 비밀번호: `admin123`
+3. 비밀번호: (비공개, 저장소에 적지 마세요)
 4. **회원가입** 클릭 (계정이 없을 경우)
 5. 로그인 성공 확인
 

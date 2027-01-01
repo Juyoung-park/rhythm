@@ -109,7 +109,7 @@ After fixing permissions, test these features:
 1. **Create Admin Account**:
    - Go to `/login`
    - Email: `admin@rhythm.com`
-   - Password: `admin123`
+   - Password: (비공개, 저장소에 적지 마세요)
 
 2. **Add Test Product**:
    - Login as admin

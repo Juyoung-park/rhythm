@@ -46,7 +46,7 @@ curl http://localhost:3000
 ### 2. 관리자 계정 생성
 - URL: `http://localhost:3000/login`
 - 이메일: `admin@rhythm.com`
-- 비밀번호: `admin123`
+- 비밀번호: (비공개, 저장소에 적지 마세요)
 
 ### 3. 제품 추가 테스트
 - URL: `http://localhost:3000/admin/add-test-product`
