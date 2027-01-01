@@ -2,11 +2,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { BRAND } from "../../lib/brand";
 import { inView, normalizeStatus, type Order, type Status } from "../../lib/orders";
 import { updateOrder } from "../../lib/saveData";
 import { useAdmin } from "../../lib/useAdmin";
 import { useShopData } from "../../lib/useShopData";
-import { ErrorNote } from "./ui";
+import { ErrorNote } from "../ui";
 
 interface Notice {
   text: string;
@@ -87,7 +88,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const isCurrent = (href: string) => (href === "/admin/more" ? UNDER_MORE.includes(router.pathname) : router.pathname === href);
 
   if (!isAdmin || !router.isReady) {
-    return <p className="min-h-screen bg-gray-50 p-8 text-center text-xl">잠시만 기다려주세요...</p>;
+    return <p className="min-h-screen bg-surface p-8 text-center text-xl">잠시만 기다려주세요...</p>;
   }
 
   return (
@@ -95,33 +96,33 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <div className="min-h-screen break-keep bg-gray-50 pb-28 text-gray-900 lg:pb-8 lg:pl-56">
+      <div className="min-h-screen bg-surface pb-28 text-ink lg:pb-8 lg:pl-56">
         <nav
           aria-label="관리자 메뉴"
-          className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-56 lg:border-r-2 lg:border-t-0 lg:p-4"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:border-0 lg:bg-ink lg:text-white lg:right-auto lg:w-56 lg:p-4"
         >
-          <p className="hidden pb-6 pl-3 pt-2 text-xl font-bold text-purple-800 lg:block">리듬아뜰리에</p>
+          <p className="hidden pb-6 pl-3 pt-2 text-xl font-display font-semibold lg:block">{BRAND.name}</p>
           <div className="mx-auto grid max-w-3xl grid-cols-5 lg:grid-cols-1 lg:gap-2">
             {MENU.map((item) => {
               const current = isCurrent(item.href);
               return (
                 <Link
                   key={item.href} href={item.href} aria-current={current ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-bold lg:min-h-14 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-4 lg:text-lg ${
-                    current ? "text-purple-800 lg:bg-purple-100" : "text-gray-600 lg:hover:bg-gray-100"
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-bold lg:min-h-14 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:px-4 lg:text-lg ${
+                    current ? "text-ink lg:bg-white" : "text-muted lg:text-white/80 lg:hover:bg-white/10"
                   }`}
                 >
-                  <span className={`relative rounded-full px-3 py-0.5 lg:p-0 ${current ? "bg-purple-100" : ""}`}>
+                  <span className={`relative rounded-full px-3 py-0.5 lg:p-0 ${current ? "bg-ink text-white lg:bg-transparent lg:text-ink" : ""}`}>
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={item.icon === ICONS.more ? 3.5 : 2} strokeLinecap="round" strokeLinejoin="round">
                       <path d={item.icon} />
                     </svg>
                     {item.href === "/admin/orders" && open > 0 && (
-                      <span aria-label={`진행 중 ${open}건`} className="absolute -right-3 -top-1 min-w-5 rounded-full bg-purple-700 px-1 text-center text-xs leading-5 text-white lg:hidden">{open}</span>
+                      <span aria-label={`진행 중 ${open}건`} className="absolute -right-3 -top-1 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 text-white lg:hidden">{open}</span>
                     )}
                   </span>
                   {item.label}
                   {item.href === "/admin/orders" && open > 0 && (
-                    <span aria-hidden="true" className="ml-auto hidden min-w-7 rounded-full bg-purple-700 px-2 text-center text-sm leading-7 text-white lg:block">{open}</span>
+                    <span aria-hidden="true" className="ml-auto hidden min-w-7 rounded-full bg-brand px-2 text-center text-sm leading-7 text-white lg:block">{open}</span>
                   )}
                 </Link>
               );
@@ -132,9 +133,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         {children}
 
         {notice && (
-          <div role="status" className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-gray-900 p-4 text-lg font-bold text-white lg:bottom-6">
+          <div role="status" className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg bg-ink p-4 text-lg font-bold text-white lg:bottom-6">
             {notice.text}
-            {notice.undo && <button type="button" onClick={notice.undo} className="min-h-12 shrink-0 px-2 text-purple-200 underline">되돌리기</button>}
+            {notice.undo && <button type="button" onClick={notice.undo} className="min-h-12 shrink-0 px-2 text-white underline">되돌리기</button>}
           </div>
         )}
         {error && (
@@ -157,15 +158,15 @@ export function AdminPage({ title, back, narrow, needsData = true, children }: {
   const width = narrow ? "max-w-2xl" : "max-w-5xl";
   return (
     <>
-      <Head><title>{`${title} | 리듬아뜰리에`}</title></Head>
-      <header className="sticky top-0 z-10 border-b-2 border-gray-200 bg-white">
+      <Head><title>{`${title} | ${BRAND.name}`}</title></Head>
+      <header className="sticky top-0 z-10 border-b-2 border-line bg-white">
         <div className={`mx-auto flex min-h-16 items-center gap-2 px-4 ${width}`}>
           {back && (
-            <button type="button" onClick={back.onClick} className={`min-h-12 shrink-0 pr-3 text-lg font-bold text-purple-700 ${back.phoneOnly ? "md:hidden" : ""}`}>
+            <button type="button" onClick={back.onClick} className={`min-h-12 shrink-0 pr-3 text-lg font-bold text-ink ${back.phoneOnly ? "md:hidden" : ""}`}>
               ← {back.label}
             </button>
           )}
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <h1 className="font-display text-2xl font-semibold">{title}</h1>
         </div>
       </header>
       <main className={`mx-auto space-y-6 px-4 py-5 ${width}`}>

@@ -4,8 +4,8 @@ import {
   type Customer, type MeasureKey, type Measurements,
 } from "../../lib/orders";
 import { deleteCustomer, saveCustomer } from "../../lib/saveData";
-import MeasureInputs from "./MeasureInputs";
-import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "./ui";
+import MeasureInputs from "../MeasureInputs";
+import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "../ui";
 
 interface Props {
   customer?: Customer;
@@ -70,7 +70,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
       <h2 className="text-xl font-bold">{customer ? "손님 정보 고치기" : "새 손님"}</h2>
       <Field label="이름" value={form.name} onChange={(e) => set("name")(e.target.value)} />
       {!customer && same.length > 0 && (
-        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-lg">
+        <div className="rounded-lg border border-edge bg-surface p-4 text-lg">
           <p className="font-bold">같은 이름의 손님이 이미 있어요.</p>
           {same.map((c) => (
             <Button key={c.id} kind="outline" className="mt-2 w-full text-left" onClick={() => onOpen(c.id)}>
@@ -96,7 +96,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
           <label className="block">
             <span className="text-lg font-bold">손님 메모</span>
             <textarea value={form.additionalInfo} onChange={(e) => set("additionalInfo")(e.target.value)} rows={3}
-              className="mt-1 w-full rounded-2xl border-2 border-gray-300 bg-white p-4 text-xl outline-none focus:border-purple-600" />
+              className="mt-1 w-full rounded-lg border border-edge bg-white p-4 text-xl outline-none focus:border-ink" />
           </label>
         </>
       ) : (
@@ -106,7 +106,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
       <Button onClick={save} disabled={saving} className="w-full text-xl">{saving ? "저장하는 중..." : "저장"}</Button>
       <Button kind="outline" onClick={onCancel} disabled={saving} className="w-full">그만두기</Button>
       {customer && onDeleted && (hasOrders
-        ? <p className="text-base text-gray-600">주문 기록이 있는 손님은 지울 수 없어요.</p>
+        ? <p className="text-base text-muted">주문 기록이 있는 손님은 지울 수 없어요.</p>
         : <ConfirmDelete label="이 손님 지우기" question={`${customer.name} 손님을 지울까요? 되돌릴 수 없어요.`} onDelete={() => deleteCustomer(customer.id).then(onDeleted)} />)}
     </div>
   );

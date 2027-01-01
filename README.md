@@ -1,4 +1,4 @@
-# 리듬아뜰리에
+# 신나리 아뜰리에
 
 수제작 라인댄스복을 소개하고 주문을 관리하는 사이트입니다. Next.js(pages router), Firebase(Auth, Firestore), Tailwind CSS로 만들었고 Vercel에 배포합니다.
 
@@ -16,6 +16,10 @@
 | `/admin/more` `/admin/consultations` `/admin/change-password` | 백업, 상담 문의, 비밀번호 변경 |
 
 관리자 페이지는 모두 `components/admin/AdminShell.tsx`의 틀(로그인 확인, 자료, 메뉴, 알림)과 `AdminPage`(제목, 여백)를 씁니다.
+
+손님 페이지는 `components/site/SiteShell.tsx`를, 버튼·입력칸은 양쪽 모두 `components/ui.tsx`를 씁니다. 색과 글꼴은 `tailwind.config.js`와 `pages/_app.tsx`에 있습니다.
+
+가게 이름을 바꿀 때는 `lib/brand.ts` 한 곳만 고치면 모든 화면에 반영됩니다.
 
 관리자 비밀번호와 손님 정보는 저장소에 적지 않습니다.
 

@@ -5,7 +5,7 @@ import CustomerForm from "../../components/admin/CustomerForm";
 import CustomerRow from "../../components/admin/CustomerRow";
 import OrderCard from "../../components/admin/OrderCard";
 import OrderForm from "../../components/admin/OrderForm";
-import { Button, Card, SearchInput } from "../../components/admin/ui";
+import { Button, Card, SearchInput } from "../../components/ui";
 import { cleanMeasurements, formatPhone, matchesSearch, measureSummary, sortCustomers } from "../../lib/orders";
 import { one } from "../../lib/query";
 
@@ -31,7 +31,7 @@ export default function CustomersPage() {
   const showDetail = !!(customerId || form);
 
   let detail = (
-    <p className="hidden rounded-2xl border-2 border-dashed border-gray-300 p-10 text-center text-xl text-gray-600 md:block">
+    <p className="hidden rounded-lg border border-dashed border-edge p-10 text-center text-xl text-muted md:block">
       손님을 누르면 예전 주문이 나와요.
     </p>
   );
@@ -63,17 +63,17 @@ export default function CustomersPage() {
         <Card>
           <h2 className="text-2xl font-bold">{customer.name}</h2>
           {customer.organization && (
-            <button type="button" className="min-h-12 text-left text-lg text-purple-700 underline underline-offset-4"
+            <button type="button" className="min-h-12 text-left text-lg text-ink underline underline-offset-4"
               onClick={() => { setSearch(customer.organization ?? ""); setLimit(PAGE); go({}); }}>
               {customer.organization} 손님 모두 보기
             </button>
           )}
-          {phone && <a href={`tel:${phone}`} className="block min-h-12 py-2 text-lg text-purple-700 underline underline-offset-4">{phone} 전화하기</a>}
+          {phone && <a href={`tel:${phone}`} className="block min-h-12 py-2 text-lg text-ink underline underline-offset-4">{phone} 전화하기</a>}
           <p className="mt-1 text-lg">
             <b>저장된 치수</b> {measureSummary(cleanMeasurements(customer)) || "없음"}{customer.size && ` · 사이즈 ${customer.size}`}
           </p>
           {customer.address && <p className="mt-1 text-lg"><b>주소</b> {customer.address}</p>}
-          {customer.additionalInfo && <p className="mt-2 whitespace-pre-wrap rounded-xl bg-amber-50 p-3 text-lg">{customer.additionalInfo}</p>}
+          {customer.additionalInfo && <p className="mt-2 whitespace-pre-wrap rounded-md bg-surface p-3 text-lg">{customer.additionalInfo}</p>}
           <Button kind="plain" className="!px-0" onClick={() => go({ c: customer.id, form: "customer" })}>손님 정보 고치기</Button>
         </Card>
         <Button className="w-full text-xl" onClick={() => go({ c: customer.id, form: "new" })}>다른 옷 새로 주문</Button>
@@ -101,7 +101,7 @@ export default function CustomersPage() {
         <section className={`space-y-4 ${showDetail ? "hidden md:block" : ""}`}>
           <SearchInput label="손님 찾기" value={search} placeholder="손님 이름이나 소속" onChange={(value) => { setSearch(value); setLimit(PAGE); }} />
           <Button kind="outline" className="w-full" onClick={() => go({ form: "customer" })}>+ 새 손님</Button>
-          <p className="text-base text-gray-600">{search ? `찾은 손님 ${found.length}명` : `손님 ${found.length}명, 최근 주문한 순서`}</p>
+          <p className="text-base text-muted">{search ? `찾은 손님 ${found.length}명` : `손님 ${found.length}명, 최근 주문한 순서`}</p>
           <ul className="space-y-3">
             {found.slice(0, limit).map((c) => (
               <li key={c.id}><CustomerRow customer={c} last={grouped.get(c.id)?.[0]} current={c.id === customerId} /></li>

@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { AdminPage, useAdminData } from "../../components/admin/AdminShell";
-import { Card, Chips } from "../../components/admin/ui";
+import { Card, Chips } from "../../components/ui";
 import { formatDay, formatPhone, toDateKey } from "../../lib/orders";
 import { updateConsultation } from "../../lib/saveData";
 
@@ -23,7 +23,7 @@ export default function ConsultationsPage() {
 
   return (
     <AdminPage title="상담 문의" back={{ label: "더보기", onClick: () => router.push("/admin/more") }}>
-      {consultations.length === 0 && <p className="text-lg text-gray-600">아직 상담 문의가 없어요.</p>}
+      {consultations.length === 0 && <p className="text-lg text-muted">아직 상담 문의가 없어요.</p>}
       <div className="grid items-start gap-4 md:grid-cols-2">
         {consultations.map((c) => {
           const phone = formatPhone(c.phone) || c.phone;
@@ -34,10 +34,10 @@ export default function ConsultationsPage() {
           ].filter(([, value]) => value);
           return (
             <Card key={c.id}>
-              <p className="text-base text-gray-600">{made ? formatDay(toDateKey(made)) : "날짜 모름"}</p>
+              <p className="text-base text-muted">{made ? formatDay(toDateKey(made)) : "날짜 모름"}</p>
               <h2 className="text-xl font-bold">{c.name || "이름 없음"}{c.teamName && ` · ${c.teamName}`}</h2>
-              {phone && <a href={`tel:${phone}`} className="flex min-h-12 items-center text-lg text-purple-700 underline underline-offset-4">{phone} 전화하기</a>}
-              {c.message && <p className="my-2 whitespace-pre-wrap break-words rounded-xl bg-amber-50 p-3 text-lg">{c.message}</p>}
+              {phone && <a href={`tel:${phone}`} className="flex min-h-12 items-center text-lg text-ink underline underline-offset-4">{phone} 전화하기</a>}
+              {c.message && <p className="my-2 whitespace-pre-wrap break-words rounded-md bg-surface p-3 text-lg">{c.message}</p>}
               {rows.map(([label, value]) => <p key={label} className="break-words text-lg"><b>{label}</b> {value}</p>)}
               <Chips label="상담 상태" options={Object.values(STATUS)} value={STATUS[c.status ?? "pending"] ?? ""} onPick={(label) => change(c.id, label)} />
             </Card>
