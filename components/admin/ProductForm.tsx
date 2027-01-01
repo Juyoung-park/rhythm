@@ -1,20 +1,9 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { formatWon, parsePrice } from "../../lib/orders";
+import { toList, type Product } from "../../lib/products";
 import { shrinkPhoto } from "../../lib/photo";
 import { deleteProduct, saveProduct } from "../../lib/saveData";
-import { Button, ConfirmDelete, ErrorNote, Field } from "./ui";
-
-export interface Product {
-  id: string;
-  name?: string;
-  price?: number;
-  description?: string;
-  imageUrl?: string;
-  sizes?: string[];
-  colors?: string[];
-  active?: boolean;
-  createdAt?: { toMillis?: () => number } | null;
-}
+import { Button, ConfirmDelete, ErrorNote, Field } from "../ui";
 
 function PickMany({ label, options, value, onChange, placeholder }: {
   label: string; options: string[]; value: string[]; onChange: (value: string[]) => void; placeholder: string;
@@ -35,7 +24,7 @@ function PickMany({ label, options, value, onChange, placeholder }: {
           return (
             <button
               key={item} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== item) : [...value, item])}
-              className={`min-h-12 rounded-xl border-2 px-4 text-lg ${on ? "border-purple-700 bg-purple-100 font-bold text-purple-900" : "border-gray-300 bg-white"}`}
+              className={`min-h-12 rounded-md border px-4 text-lg ${on ? "border-ink bg-ink font-bold text-white" : "border-edge bg-white"}`}
             >
               {item}
             </button>
@@ -46,7 +35,7 @@ function PickMany({ label, options, value, onChange, placeholder }: {
         <input
           aria-label={`${label} 직접 적기`} value={text} placeholder={placeholder} autoComplete="off" onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); add(); } }}
-          className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-gray-300 bg-white px-4 text-xl outline-none focus:border-purple-600"
+          className="min-h-14 min-w-0 flex-1 rounded-lg border border-edge bg-white px-4 text-xl outline-none focus:border-ink"
         />
         <Button kind="outline" onClick={add}>추가</Button>
       </div>
@@ -54,7 +43,7 @@ function PickMany({ label, options, value, onChange, placeholder }: {
   );
 }
 
-const photoButton = "flex min-h-14 cursor-pointer items-center justify-center rounded-2xl border-2 px-4 text-lg font-bold focus-within:ring-4 focus-within:ring-purple-300";
+const photoButton = "flex min-h-14 cursor-pointer items-center justify-center rounded-lg border px-4 text-lg font-bold focus-within:ring-4 focus-within:ring-edge";
 
 export default function ProductForm({ product, sizeOptions, colorOptions, onDone, onCancel }: {
   product?: Product; sizeOptions: string[]; colorOptions: string[]; onDone: (message: string) => void; onCancel: () => void;
@@ -63,8 +52,8 @@ export default function ProductForm({ product, sizeOptions, colorOptions, onDone
   const [price, setPrice] = useState(product?.price ? String(product.price) : "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
-  const [sizes, setSizes] = useState(product?.sizes ?? []);
-  const [colors, setColors] = useState(product?.colors ?? []);
+  const [sizes, setSizes] = useState(() => toList(product?.sizes, product?.size));
+  const [colors, setColors] = useState(() => toList(product?.colors, product?.color));
   const [active, setActive] = useState(product?.active !== false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -113,13 +102,13 @@ export default function ProductForm({ product, sizeOptions, colorOptions, onDone
       <div>
         <h3 className="mb-2 text-lg font-bold">사진</h3>
         {reading ? <p role="status" className="p-6 text-center text-lg">사진을 준비하는 중...</p>
-          : imageUrl ? <img src={imageUrl} alt="상품 사진" className="max-h-96 w-full rounded-2xl border-2 border-gray-200 bg-white object-contain" />
-          : <p className="rounded-2xl border-2 border-dashed border-gray-300 p-8 text-center text-lg text-gray-600">아직 사진이 없어요.</p>}
+          : imageUrl ? <img src={imageUrl} alt="상품 사진" className="max-h-96 w-full rounded-lg border border-line bg-white object-contain" />
+          : <p className="rounded-lg border border-dashed border-edge p-8 text-center text-lg text-muted">아직 사진이 없어요.</p>}
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className={`${photoButton} border-purple-700 bg-purple-700 text-white`}>사진 찍기
+          <label className={`${photoButton} border-ink bg-ink text-white`}>사진 찍기
             <input type="file" accept="image/*" capture="environment" onChange={pick} className="sr-only" />
           </label>
-          <label className={`${photoButton} border-gray-300 bg-white`}>앨범에서 고르기
+          <label className={`${photoButton} border-edge bg-white`}>앨범에서 고르기
             <input type="file" accept="image/*" onChange={pick} className="sr-only" />
           </label>
         </div>
@@ -130,12 +119,12 @@ export default function ProductForm({ product, sizeOptions, colorOptions, onDone
       <label className="block">
         <span className="text-lg font-bold">설명</span>
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
-          className="mt-1 w-full rounded-2xl border-2 border-gray-300 bg-white p-4 text-xl outline-none focus:border-purple-600" />
+          className="mt-1 w-full rounded-lg border border-edge bg-white p-4 text-xl outline-none focus:border-ink" />
       </label>
       <PickMany label="사이즈" options={sizeOptions} value={sizes} onChange={setSizes} placeholder="다른 사이즈" />
       <PickMany label="색상" options={colorOptions} value={colors} onChange={setColors} placeholder="다른 색상" />
-      <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-gray-300 bg-white px-4 text-xl font-bold">
-        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-7 w-7 accent-purple-700" />
+      <label className="flex min-h-14 items-center gap-3 rounded-lg border border-edge bg-white px-4 text-xl font-bold">
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-7 w-7 accent-ink" />
         손님에게 보이기
       </label>
       {error && <ErrorNote>{error}</ErrorNote>}

@@ -5,8 +5,8 @@ import {
   type Customer, type MeasureKey, type Measurements, type Order, type Status,
 } from "../../lib/orders";
 import { deleteOrder, saveOrder, type OrderInput } from "../../lib/saveData";
-import MeasureInputs from "./MeasureInputs";
-import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "./ui";
+import MeasureInputs from "../MeasureInputs";
+import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "../ui";
 
 interface Props {
   customer: Customer;
@@ -134,17 +134,17 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
     return (
       <div className="space-y-4">
         <h2 className="text-xl font-bold">{customer.name} 님, 이대로 저장할까요?</h2>
-        <dl className="divide-y divide-gray-200 rounded-2xl border-2 border-gray-300 bg-white px-4">
+        <dl className="divide-y divide-line rounded-lg border border-edge bg-white px-4">
           {rows.map(([label, value]) => (
             <div key={label} className="flex gap-4 py-3 text-xl">
-              <dt className="w-24 shrink-0 text-gray-600">{label}</dt>
+              <dt className="w-24 shrink-0 text-muted">{label}</dt>
               <dd className="min-w-0 whitespace-pre-wrap break-words font-bold">{value}</dd>
             </div>
           ))}
         </dl>
         {changedMeasures.length > 0 && (
-          <label className="flex items-start gap-3 rounded-2xl border-2 border-purple-300 bg-purple-50 p-4 text-lg">
-            <input type="checkbox" checked={updateCustomer} onChange={(e) => setUpdateCustomer(e.target.checked)} className="mt-1 h-7 w-7 shrink-0 accent-purple-700" />
+          <label className="flex items-start gap-3 rounded-lg border border-edge bg-surface p-4 text-lg">
+            <input type="checkbox" checked={updateCustomer} onChange={(e) => setUpdateCustomer(e.target.checked)} className="mt-1 h-7 w-7 shrink-0 accent-ink" />
             <span>
               <b>다음부터도 이 치수로 쓰기</b>
               <span className="block">{changedMeasures.map((key) => `${measureLabel(key)} ${savedMeasures[key]} → ${orderMeasures[key]}`).join(", ")}</span>
@@ -163,7 +163,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
     <div className="space-y-6">
       <h2 className="text-xl font-bold">{customer.name} 님 {editing ? "주문 고치기" : "새 주문"}</h2>
       {mode === "again" && base && (
-        <p className="rounded-2xl bg-purple-50 p-4 text-lg">{formatDay(orderDay(base))} 주문을 그대로 가져왔어요. 바뀐 것만 고쳐주세요.</p>
+        <p className="rounded-lg bg-surface p-4 text-lg">{formatDay(orderDay(base))} 주문을 그대로 가져왔어요. 바뀐 것만 고쳐주세요.</p>
       )}
 
       <div>
@@ -179,7 +179,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
       {(product.trim() || editing) && (
         <div>
           <h3 className="mb-2 text-lg font-bold">치수 (cm)</h3>
-          {editing && !base?.measurements && <p className="mb-2 text-base text-gray-600">이 주문에는 치수가 따로 저장되어 있지 않아요. 메모를 확인해주세요.</p>}
+          {editing && !base?.measurements && <p className="mb-2 text-base text-muted">이 주문에는 치수가 따로 저장되어 있지 않아요. 메모를 확인해주세요.</p>}
           <MeasureInputs keys={needed} values={measures} saved={editing ? undefined : savedMeasures} onChange={(key, value) => setMeasures((prev) => ({ ...prev, [key]: value }))} />
         </div>
       )}
@@ -211,13 +211,13 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
         <span className="text-lg font-bold">메모</span>
         <textarea
           value={memo} onChange={(e) => setMemo(e.target.value)} rows={3} placeholder="키보드의 마이크를 누르면 말로 적을 수 있어요"
-          className="mt-1 w-full rounded-2xl border-2 border-gray-300 bg-white p-4 text-xl outline-none focus:border-purple-600"
+          className="mt-1 w-full rounded-lg border border-edge bg-white p-4 text-xl outline-none focus:border-ink"
         />
-        {mode === "again" && base?.specialRequests && <span className="text-base text-gray-600">예전 주문의 메모예요. 필요 없는 말은 지워주세요.</span>}
+        {mode === "again" && base?.specialRequests && <span className="text-base text-muted">예전 주문의 메모예요. 필요 없는 말은 지워주세요.</span>}
       </label>
 
-      <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-gray-300 bg-white px-4 text-xl font-bold">
-        <input type="checkbox" checked={!!paid} onChange={(e) => setPaid(e.target.checked)} className="h-7 w-7 accent-purple-700" />
+      <label className="flex min-h-14 items-center gap-3 rounded-lg border border-edge bg-white px-4 text-xl font-bold">
+        <input type="checkbox" checked={!!paid} onChange={(e) => setPaid(e.target.checked)} className="h-7 w-7 accent-ink" />
         돈을 받았어요
       </label>
 

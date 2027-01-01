@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/router";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
 import { AdminPage } from "../../components/admin/AdminShell";
-import { Button, ErrorNote, Field } from "../../components/admin/ui";
+import { Button, ErrorNote, Field } from "../../components/ui";
 import { useUser } from "../../context/UserContext";
 import { ADMIN_EMAIL } from "../../lib/useAdmin";
 
@@ -90,7 +90,7 @@ export default function ChangePasswordPage() {
           <Field label="새 비밀번호" type={inputType} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" required hint={`${MIN_LENGTH}자 이상으로 정해주세요.`} />
           <Field label="새 비밀번호 한 번 더" type={inputType} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
           <label className="flex min-h-12 items-center gap-3 text-lg">
-            <input type="checkbox" checked={showPasswords} onChange={(e) => setShowPasswords(e.target.checked)} className="h-7 w-7 accent-purple-700" />
+            <input type="checkbox" checked={showPasswords} onChange={(e) => setShowPasswords(e.target.checked)} className="h-7 w-7 accent-ink" />
             비밀번호 보기
           </label>
           {error && <ErrorNote>{error}</ErrorNote>}
