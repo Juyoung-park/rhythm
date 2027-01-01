@@ -4,9 +4,9 @@ import {
   normalizeStatus, orderDay, parsePrice, SIZES, STATUS_LABEL, toDateKey,
   type Customer, type MeasureKey, type Measurements, type Order, type Status,
 } from "../../lib/orders";
-import { saveOrder, type OrderInput } from "../../lib/saveData";
+import { deleteOrder, saveOrder, type OrderInput } from "../../lib/saveData";
 import MeasureInputs from "./MeasureInputs";
-import { Button, Chips, ErrorNote, Field } from "./ui";
+import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "./ui";
 
 interface Props {
   customer: Customer;
@@ -133,7 +133,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
     ];
     return (
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold">{customer.name} 님, 이대로 저장할까요?</h2>
+        <h2 className="text-xl font-bold">{customer.name} 님, 이대로 저장할까요?</h2>
         <dl className="divide-y divide-gray-200 rounded-2xl border-2 border-gray-300 bg-white px-4">
           {rows.map(([label, value]) => (
             <div key={label} className="flex gap-4 py-3 text-xl">
@@ -161,7 +161,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">{customer.name} 님 {editing ? "주문 고치기" : "새 주문"}</h2>
+      <h2 className="text-xl font-bold">{customer.name} 님 {editing ? "주문 고치기" : "새 주문"}</h2>
       {mode === "again" && base && (
         <p className="rounded-2xl bg-purple-50 p-4 text-lg">{formatDay(orderDay(base))} 주문을 그대로 가져왔어요. 바뀐 것만 고쳐주세요.</p>
       )}
@@ -239,6 +239,12 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
       {error && <ErrorNote>{error}</ErrorNote>}
       <Button onClick={check} className="w-full text-xl">확인하기</Button>
       <Button kind="outline" onClick={onCancel} className="w-full">그만두기</Button>
+      {editing && base && (
+        <ConfirmDelete
+          label="이 주문 기록 지우기" question="이 주문 기록을 완전히 지울까요? 되돌릴 수 없어요. 취소된 주문이면 상태를 취소로 바꾸는 편이 안전해요."
+          onDelete={() => deleteOrder(base.id).then(() => onDone("주문 기록을 지웠어요."))}
+        />
+      )}
     </div>
   );
 }

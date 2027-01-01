@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
+import { AdminPage } from "../../components/admin/AdminShell";
+import { Button, ErrorNote, Field } from "../../components/admin/ui";
 import { useUser } from "../../context/UserContext";
+import { ADMIN_EMAIL } from "../../lib/useAdmin";
 
-const ADMIN_EMAIL = "admin@rhythm.com";
 const MIN_LENGTH = 10;
 
 const getErrorMessage = (error: unknown): string => {
@@ -27,7 +28,7 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 export default function ChangePasswordPage() {
-  const { user, loading } = useUser();
+  const { user } = useUser();
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -36,12 +37,6 @@ export default function ChangePasswordPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-
-  const isAdmin = user?.email === ADMIN_EMAIL;
-
-  useEffect(() => {
-    if (!loading && !isAdmin) router.replace("/login");
-  }, [loading, isAdmin, router]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -79,93 +74,29 @@ export default function ChangePasswordPage() {
     }
   };
 
-  if (loading || !isAdmin) {
-    return <div className="p-4">로딩 중...</div>;
-  }
-
   const inputType = showPasswords ? "text" : "password";
-  const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 text-base focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 px-4 py-10">
-      <div className="mx-auto max-w-md rounded-lg bg-white p-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-gray-900">관리자 비밀번호 변경</h1>
-
-        {done ? (
-          <div className="mt-6" role="status">
-            <p className="text-base text-gray-700">
-              비밀번호가 바뀌었어요. 다음 로그인부터 새 비밀번호를 사용하세요.
-            </p>
-            <Link
-              href="/admin"
-              className="mt-6 block rounded-lg bg-purple-600 py-3 text-center font-medium text-white hover:bg-purple-700"
-            >
-              관리자 화면으로
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <input type="email" value={ADMIN_EMAIL} autoComplete="username" readOnly hidden />
-            <label className="block text-sm font-medium text-gray-700">
-              현재 비밀번호
-              <input
-                type={inputType}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                className={inputClass}
-              />
-            </label>
-            <label className="block text-sm font-medium text-gray-700">
-              새 비밀번호 ({MIN_LENGTH}자 이상)
-              <input
-                type={inputType}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-                className={inputClass}
-              />
-            </label>
-            <label className="block text-sm font-medium text-gray-700">
-              새 비밀번호 확인
-              <input
-                type={inputType}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-                className={inputClass}
-              />
-            </label>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
-              <input
-                type="checkbox"
-                checked={showPasswords}
-                onChange={(e) => setShowPasswords(e.target.checked)}
-              />
-              비밀번호 보기
-            </label>
-            {error && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                {error}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full rounded-lg bg-purple-600 py-3 font-medium text-white hover:bg-purple-700 disabled:opacity-50"
-            >
-              {saving ? "바꾸는 중..." : "비밀번호 바꾸기"}
-            </button>
-            <Link href="/admin" className="block text-center text-sm text-gray-500 hover:text-purple-600">
-              취소
-            </Link>
-          </form>
-        )}
-      </div>
-    </div>
+    <AdminPage narrow needsData={false} title="비밀번호 바꾸기" back={{ label: "더보기", onClick: () => router.push("/admin/more") }}>
+      {done ? (
+        <div role="status" className="space-y-5">
+          <p className="text-xl">비밀번호가 바뀌었어요. 다음 로그인부터 새 비밀번호를 쓰세요.</p>
+          <Button className="w-full" onClick={() => router.push("/admin")}>홈으로</Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <input type="email" value={ADMIN_EMAIL} autoComplete="username" readOnly hidden />
+          <Field label="지금 비밀번호" type={inputType} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" required />
+          <Field label="새 비밀번호" type={inputType} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" required hint={`${MIN_LENGTH}자 이상으로 정해주세요.`} />
+          <Field label="새 비밀번호 한 번 더" type={inputType} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
+          <label className="flex min-h-12 items-center gap-3 text-lg">
+            <input type="checkbox" checked={showPasswords} onChange={(e) => setShowPasswords(e.target.checked)} className="h-7 w-7 accent-purple-700" />
+            비밀번호 보기
+          </label>
+          {error && <ErrorNote>{error}</ErrorNote>}
+          <Button type="submit" disabled={saving} className="w-full text-xl">{saving ? "바꾸는 중..." : "비밀번호 바꾸기"}</Button>
+        </form>
+      )}
+    </AdminPage>
   );
 }

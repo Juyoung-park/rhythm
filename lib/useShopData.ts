@@ -3,9 +3,27 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
 import { groupOrders, type Customer, type Order } from "./orders";
 
+export interface Consultation {
+  id: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  teamName?: string;
+  consultationType?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  performanceDate?: string;
+  budget?: string;
+  message?: string;
+  status?: string;
+  createdAt?: { toDate?: () => Date; toMillis?: () => number } | null;
+}
+
+/** 관리자 화면 전체가 한 번만 읽어 함께 쓴다. 페이지마다 다시 읽으면 무료 사용량이 금방 찬다. */
 export function useShopData(enabled: boolean) {
   const [customers, setCustomers] = useState<Customer[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -17,10 +35,26 @@ export function useShopData(enabled: boolean) {
     const stops = [
       onSnapshot(collection(db, "users"), (snap) => setCustomers(snap.docs.map((d) => ({ ...d.data(), id: d.id }))), onError),
       onSnapshot(collection(db, "orders"), (snap) => setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id }))), onError),
+      onSnapshot(
+        collection(db, "consultations"),
+        (snap) =>
+          setConsultations(
+            snap.docs
+              .map((d) => ({ ...d.data(), id: d.id }) as Consultation)
+              .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0)),
+          ),
+        onError,
+      ),
     ];
     return () => stops.forEach((stop) => stop());
   }, [enabled]);
 
   const grouped = useMemo(() => groupOrders(customers ?? [], orders ?? []), [customers, orders]);
-  return { customers: customers ?? [], orders: orders ?? [], grouped, ready: !!customers && !!orders, failed };
+  const ownerOf = useMemo(() => {
+    const owners = new Map<string, string>();
+    grouped.forEach((items, id) => items.forEach((order) => owners.set(order.id, id)));
+    return owners;
+  }, [grouped]);
+
+  return { customers: customers ?? [], orders: orders ?? [], consultations, grouped, ownerOf, ready: !!customers && !!orders, failed };
 }

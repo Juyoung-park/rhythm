@@ -1,4 +1,4 @@
-import { collection, deleteField, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, deleteField, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase";
 import { toCustomerMeasure, type MeasureKey, type Measurements, type Status } from "./orders";
 
@@ -69,6 +69,7 @@ export interface CustomerInput {
   address: string;
   size: string;
   additionalInfo: string;
+  carNumber: string;
 }
 
 export async function saveCustomer(id: string | null, input: CustomerInput, measurements: Measurements, cleared: MeasureKey[]) {
@@ -95,4 +96,26 @@ export async function downloadBackup() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return names.map((name, i) => ({ name, count: snaps[i].size }));
+}
+
+export const deleteOrder = (id: string) => deleteDoc(doc(db, "orders", id));
+export const deleteCustomer = (id: string) => deleteDoc(doc(db, "users", id));
+export const deleteProduct = (id: string) => deleteDoc(doc(db, "products", id));
+
+export const updateConsultation = (id: string, status: string) =>
+  updateDoc(doc(db, "consultations", id), { status, updatedAt: serverTimestamp() });
+
+export interface ProductInput {
+  name: string;
+  price: number;
+  description: string;
+  imageUrl: string;
+  sizes: string[];
+  colors: string[];
+  active: boolean;
+}
+
+export async function saveProduct(id: string | null, input: ProductInput) {
+  if (id) await updateDoc(doc(db, "products", id), { ...input, updatedAt: serverTimestamp() });
+  else await addDoc(collection(db, "products"), { ...input, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }

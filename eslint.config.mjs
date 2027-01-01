@@ -10,8 +10,8 @@ const eslintConfig = [
     },
   },
   {
-    // 리뉴얼 3~5단계에서 새로 만들 기존 화면. 그때 이 예외를 지운다.
-    files: ["pages/index.tsx", "pages/my-info.tsx", "pages/admin/manage.tsx", "pages/admin/orders.tsx"],
+    // 리뉴얼 5단계에서 새로 만들 기존 화면. 그때 이 예외를 지운다.
+    files: ["pages/index.tsx", "pages/my-info.tsx"],
     rules: {
       "react-hooks/immutability": "warn",
       "react-hooks/set-state-in-effect": "warn",

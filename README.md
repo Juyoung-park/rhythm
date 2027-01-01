@@ -9,9 +9,13 @@
 | `/` `/products` `/order/[productId]` | 소개, 상품 목록, 온라인 주문 |
 | `/login` `/my-info` `/body-measurements` | 로그인, 내 정보와 주문 내역, 치수 재는 법 |
 | `/consultation` | 상담 신청 |
-| `/admin` | 구두 주문 받기, 손님별 예전 주문, 진행 중인 주문, 백업 (휴대폰·태블릿용) |
-| `/admin/manage` `/admin/orders` | 상품·손님·상담 관리, 전체 주문 목록 (컴퓨터용) |
-| `/admin/add-product` `/admin/change-password` | 상품 등록, 비밀번호 변경 |
+| `/admin` | 관리자 홈: 손님 찾기, 할 일, 곧 완성할 주문 |
+| `/admin/customers` | 주문 받기: 손님별 예전 주문, 다시 주문, 손님 정보 |
+| `/admin/orders` | 주문 현황: 상태별 목록, 제작·전달·입금 표시 |
+| `/admin/products` | 상품 올리기, 고치기, 숨기기 |
+| `/admin/more` `/admin/consultations` `/admin/change-password` | 백업, 상담 문의, 비밀번호 변경 |
+
+관리자 페이지는 모두 `components/admin/AdminShell.tsx`의 틀(로그인 확인, 자료, 메뉴, 알림)과 `AdminPage`(제목, 여백)를 씁니다.
 
 관리자 비밀번호와 손님 정보는 저장소에 적지 않습니다.
 

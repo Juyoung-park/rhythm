@@ -83,10 +83,10 @@ export default function ProductsPage() {
         setError(null);
         const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
         const querySnapshot = await getDocs(q);
-        const productsData = querySnapshot.docs.map((doc) => ({
+        const productsData = (querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
-        })) as Product[];
+        })) as Product[]).filter((product) => product.active !== false);
         console.log("불러온 제품 데이터:", productsData);
         console.log("첫 번째 제품의 색상:", productsData[0]?.colors);
         console.log("첫 번째 제품의 사이즈:", productsData[0]?.sizes);
@@ -360,7 +360,7 @@ export default function ProductsPage() {
             </p>
             {user && user.email === "admin@rhythm.com" && (
               <Link
-                href="/admin/add-product"
+                href="/admin/products?form=new"
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-neutral-800"
               >
                 첫 번째 제품 추가하기
