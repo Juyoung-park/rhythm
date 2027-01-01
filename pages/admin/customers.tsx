@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import { AdminPage, useAdminData } from "../../components/admin/AdminShell";
 import CustomerDetail from "../../components/admin/CustomerDetail";
 import CustomerForm from "../../components/admin/CustomerForm";
@@ -78,7 +78,11 @@ export default function CustomersPage() {
     detail = (
       <OrderForm
         key={`${form}-${orderId}-${customer.id}`} mode={form as "new" | "again" | "edit"} customer={customer} base={base} history={history} allOrders={orders}
-        onDone={(text) => { notify(text); go({ c: customer.id }, true); }}
+        onDone={(text) => {
+          notify(text);
+          // 지운 주문은 저장이 끝나기 전에 화면에서 먼저 사라진다. 그사이 다른 화면으로 갔으면 되돌리지 않는다.
+          if (Router.query.form === form) go({ c: customer.id }, true);
+        }}
         onCancel={() => go({ c: customer.id }, true)}
       />
     );
