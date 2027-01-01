@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { BRAND } from "../../lib/brand";
 import { inView, normalizeStatus, type Order, type Status } from "../../lib/orders";
-import { updateOrder } from "../../lib/saveData";
+import { updateOrder, type OrderChanges } from "../../lib/saveData";
 import { useAdmin } from "../../lib/useAdmin";
 import { useShopData } from "../../lib/useShopData";
 import { ErrorNote } from "../ui";
@@ -17,7 +17,7 @@ interface Notice {
 type AdminValue = ReturnType<typeof useShopData> & {
   notify: (text: string, undo?: () => void) => void;
   setError: (text: string) => void;
-  changeOrder: (order: Order, changes: { status?: Status; paid?: boolean }, text: string) => Promise<void>;
+  changeOrder: (order: Order, changes: OrderChanges, text: string) => Promise<void>;
 };
 
 const AdminContext = createContext<AdminValue | null>(null);
@@ -67,7 +67,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   const changeOrder: AdminValue["changeOrder"] = async (order, changes, text) => {
     if (!navigator.onLine) return setError("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러주세요.");
-    const before = changes.status ? { status: normalizeStatus(order.status) } : { paid: !changes.paid };
+    const before = changes.status ? { status: normalizeStatus(order.status), ...(changes.shippedDate && { shippedDate: order.shippedDate ?? "" }) } : { paid: !changes.paid };
     setError("");
     try {
       await updateOrder(order.id, changes);

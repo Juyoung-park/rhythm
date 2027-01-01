@@ -21,6 +21,8 @@ export interface Order {
   customerId?: string;
   customerName?: string;
   customerEmail?: string;
+  /** 주문할 때의 소속 */
+  customerOrganization?: string;
   customerPhone?: string;
   phoneNumber?: string;
   productName?: string;
@@ -32,7 +34,10 @@ export interface Order {
   specialRequests?: string;
   deliveryAddress?: string;
   orderDate?: unknown;
+  /** 손님이 받기를 원하는 날 */
   dueDate?: string;
+  /** 실제로 내보낸 날 */
+  shippedDate?: string;
   paid?: boolean;
   source?: string;
   measurements?: Measurements;
@@ -87,6 +92,8 @@ export const STATUS_LABEL: Record<Status, string> = {
   completed: "전달 완료",
   cancelled: "취소",
 };
+
+export const paidLabel = (paid: boolean): string => (paid ? "입금 완료" : "입금 전");
 
 export function measuresFor(productName: string): MeasureKey[] {
   const name = productName.replace(/\s/g, "");

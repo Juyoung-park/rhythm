@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cleanMeasurements, formatDay, formatPhone, formatShortDay, formatWon, normalizeStatus, orderDay, parsePrice, type Order } from "../../lib/orders";
+import { cleanMeasurements, formatDay, formatPhone, formatShortDay, formatWon, normalizeStatus, orderDay, paidLabel, parsePrice, type Order } from "../../lib/orders";
 import Garment from "../Garment";
 import MeasureTable from "../MeasureTable";
 import { StatusBadge } from "../ui";
@@ -30,9 +30,10 @@ export default function OrderCard({ order, title, children }: { order: Order; ti
             {[!measured && order.selectedSize && `사이즈 ${order.selectedSize}`, `${quantity}벌`].filter(Boolean).join(" · ")}
           </p>
           {price && <p className="text-lg font-bold">{formatWon(price * quantity)}</p>}
-          {order.dueDate && <p className="text-lg">{formatShortDay(order.dueDate)}까지 완성</p>}
+          {order.dueDate && <p className="text-lg">완료 요청 {formatShortDay(order.dueDate)}</p>}
+          {order.shippedDate && <p className="text-lg">출고 {formatShortDay(order.shippedDate)}</p>}
           {active && order.paid !== undefined && (
-            <p className={`text-lg font-bold ${order.paid ? "text-green-800" : "text-brand"}`}>{order.paid ? "돈 받음" : "돈 아직 안 받음"}</p>
+            <p className={`text-lg font-bold ${order.paid ? "text-green-800" : "text-brand"}`}>{paidLabel(order.paid)}</p>
           )}
         </div>
       </div>
