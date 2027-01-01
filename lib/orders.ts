@@ -25,6 +25,8 @@ export interface Order {
   customerOrganization?: string;
   customerPhone?: string;
   phoneNumber?: string;
+  /** 손님이 사이트에서 직접 넣은 주문에만 있다. */
+  productId?: string;
   productName?: string;
   productPrice?: number | string;
   selectedSize?: string;
@@ -177,10 +179,10 @@ function parseDate(value: unknown): string {
 
 /**
  * 실제 주문일. 옛 기록은 한꺼번에 입력해서 createdAt이 주문일이 아니므로,
- * 손님이 사이트에서 직접 넣은 주문(deliveryAddress 칸이 있음)에만 createdAt을 쓴다.
+ * 손님이 사이트에서 직접 넣은 주문(productId가 있음)에만 createdAt을 쓴다.
  */
 export function orderDay(order: Order): string {
-  return parseDate(order.orderDate) || (order.deliveryAddress !== undefined ? parseDate(order.createdAt) : "");
+  return parseDate(order.orderDate) || (order.productId !== undefined ? parseDate(order.createdAt) : "");
 }
 
 export function formatDay(day: string): string {

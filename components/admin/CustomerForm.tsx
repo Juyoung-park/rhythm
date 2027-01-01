@@ -93,6 +93,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
       )}
       <Field label="전화번호" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="모르면 비워 두세요" />
       <OrganizationField names={organizations} {...belongs} onChange={setBelongs} />
+      <Field label="배송주소" value={form.address} onChange={(e) => set("address")(e.target.value)} placeholder="없으면 비워 두세요" />
       {more ? (
         <>
           <Field label="사이즈" value={form.size} onChange={(e) => set("size")(e.target.value)} placeholder="예: L, 77" />
@@ -100,7 +101,6 @@ export default function CustomerForm({ customer, initialName = "", customers, on
             <h3 className="mb-2 text-lg font-bold">치수 (cm)</h3>
             <MeasureInputs keys={MEASURES.map((m) => m.key)} values={measures} onChange={(key, value) => setMeasures((prev) => ({ ...prev, [key]: value }))} />
           </div>
-          <Field label="주소" value={form.address} onChange={(e) => set("address")(e.target.value)} />
           <Field label="차량번호" value={form.carNumber} onChange={(e) => set("carNumber")(e.target.value)} />
           <label className="block">
             <span className="text-lg font-bold">손님 메모</span>
@@ -109,7 +109,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
           </label>
         </>
       ) : (
-        <Button kind="outline" className="w-full" onClick={() => setMore(true)}>치수와 주소도 적기</Button>
+        <Button kind="outline" className="w-full" onClick={() => setMore(true)}>치수도 적기</Button>
       )}
       {error && <ErrorNote>{error}</ErrorNote>}
       <Button onClick={save} disabled={saving} className="w-full text-xl">{saving ? "저장하는 중..." : "저장"}</Button>

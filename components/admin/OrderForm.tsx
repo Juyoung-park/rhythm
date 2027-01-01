@@ -32,6 +32,8 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
   const [quantity, setQuantity] = useState(editing ? base?.quantity || 1 : 1);
   const [price, setPrice] = useState(editing ? String(base?.productPrice ?? "") : "");
   const [memo, setMemo] = useState(base?.specialRequests ?? "");
+  const savedAddress = customer.address?.trim() ?? "";
+  const [address, setAddress] = useState(editing ? base?.deliveryAddress ?? "" : savedAddress || (base?.deliveryAddress ?? ""));
   // 옛 주문을 고칠 때 지금 치수를 채워 넣으면 그때의 기록으로 잘못 남으므로 비워 둔다.
   const [measures, setMeasures] = useState<Measurements>(() => (editing ? baseMeasures : { ...savedMeasures, ...baseMeasures }));
   const [orderDate, setOrderDate] = useState(() => (editing && base ? orderDay(base) : toDateKey(new Date())));
@@ -77,6 +79,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
     : (Object.keys(orderMeasures) as MeasureKey[]).filter((key) => savedMeasures[key] && orderMeasures[key] !== savedMeasures[key]);
   const savedSize = customer.size?.trim() ?? "";
   const changedSize = !editing && !!savedSize && !!size.trim() && size.trim() !== savedSize;
+  const changedAddress = !editing && !!savedAddress && !!address.trim() && address.trim() !== savedAddress;
   const organization = (editing ? base?.customerOrganization : undefined) ?? customer.organization ?? "";
   const priceNumber = parsePrice(price);
   const oldPrice = mode === "again" ? parsePrice(base?.productPrice) : undefined;
@@ -118,18 +121,19 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
     const timer = setTimeout(() => setSlow(true), 8000);
     const input: OrderInput = {
       productName: product.trim(), selectedColor: color.trim(), selectedSize: size.trim(), quantity,
-      productPrice: priceNumber, specialRequests: memo.trim(), orderDate, dueDate, shippedDate, paid, measurements: orderMeasures, status,
+      productPrice: priceNumber, specialRequests: memo.trim(), deliveryAddress: address.trim(), orderDate, dueDate, shippedDate, paid, measurements: orderMeasures, status,
     };
-    // 비어 있던 기본 사이즈와 치수는 채우고, 이미 있던 치수는 골랐을 때만 바꾼다.
+    // 비어 있던 기본 사이즈, 치수, 주소는 채우고, 이미 있던 치수는 골랐을 때만 바꾼다.
     const customerChanges: Measurements = {};
     const customerSize = !editing && (!savedSize || (updateCustomer && changedSize)) ? size.trim() : "";
+    const customerAddress = !editing && (!savedAddress || (updateCustomer && changedAddress)) ? address.trim() : "";
     if (!editing) {
       (Object.keys(orderMeasures) as MeasureKey[]).forEach((key) => {
         if (!savedMeasures[key] || (updateCustomer && changedMeasures.includes(key))) customerChanges[key] = orderMeasures[key];
       });
     }
     try {
-      await saveOrder(customer, input, editing && base ? base.id : null, { size: customerSize, measurements: customerChanges });
+      await saveOrder(customer, input, editing && base ? base.id : null, { size: customerSize, address: customerAddress, measurements: customerChanges });
       onDone(editing ? "주문을 고쳤어요." : "주문을 저장했어요.");
     } catch (e) {
       console.error("주문 저장 실패:", e);
@@ -149,7 +153,7 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
       ["품명", product], ["색상", color || "안 적음"], ["수량", `${quantity}벌`],
       ["금액", priceNumber ? `${formatWon(priceNumber * quantity)}${quantity > 1 ? ` (한 벌 ${formatWon(priceNumber)})` : ""}` : "안 적음"],
       ["사이즈", size || "안 적음"], ["치수", Object.keys(orderMeasures).length ? <MeasureTable key="m" values={orderMeasures} /> : "안 적음"],
-      ["특이사항", memo.trim() || "없음"], ["입금 상태", paid === undefined ? "모름" : paidLabel(paid)],
+      ["배송주소", address.trim() || "없음 (직접 전달)"], ["특이사항", memo.trim() || "없음"], ["입금 상태", paid === undefined ? "모름" : paidLabel(paid)],
       ["상태", STATUS_LABEL[status]],
     ];
     return (
@@ -163,13 +167,13 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
             </div>
           ))}
         </dl>
-        {(changedSize || changedMeasures.length > 0) && (
+        {(changedSize || changedAddress || changedMeasures.length > 0) && (
           <label className="flex items-start gap-3 rounded-lg border border-edge bg-surface p-4 text-lg">
             <input type="checkbox" checked={updateCustomer} onChange={(e) => setUpdateCustomer(e.target.checked)} className="mt-1 h-7 w-7 shrink-0 accent-ink" />
             <span>
               <b>손님 정보에도 저장</b>
               <span className="block">
-                {[...(changedSize ? [`사이즈 ${savedSize} → ${size.trim()}`] : []), ...changedMeasures.map((key) => `${measureLabel(key)} ${withUnit(savedMeasures[key])} → ${withUnit(orderMeasures[key])}`)].join(", ")}
+                {[...(changedSize ? [`사이즈 ${savedSize} → ${size.trim()}`] : []), ...changedMeasures.map((key) => `${measureLabel(key)} ${withUnit(savedMeasures[key])} → ${withUnit(orderMeasures[key])}`), ...(changedAddress ? [`주소 ${savedAddress} → ${address.trim()}`] : [])].join(", ")}
               </span>
               <span className="block text-base text-muted">누르지 않으면 이 주문에만 남아요.</span>
             </span>
@@ -249,7 +253,11 @@ export default function OrderForm({ customer, base, mode, history, allOrders, on
       </section>
 
       <section className="space-y-6">
-        <h3 className={heading}>특이사항과 입금</h3>
+        <h3 className={heading}>배송과 입금</h3>
+        <TextArea
+          label="배송주소" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="직접 전달하면 비워 두세요"
+          hint={changedAddress ? `저장된 주소 ${savedAddress}` : undefined}
+        />
         <TextArea
           label="특이사항" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="키보드의 마이크를 누르면 말로 적을 수 있어요"
           hint={mode === "again" && base?.specialRequests ? "예전 주문에 적힌 말이에요. 필요 없는 말은 지워주세요." : undefined}

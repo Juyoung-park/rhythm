@@ -9,6 +9,8 @@ export interface OrderInput {
   quantity: number;
   productPrice?: number;
   specialRequests: string;
+  /** 직접 전달하는 주문은 빈 글자 */
+  deliveryAddress: string;
   orderDate: string;
   dueDate: string;
   shippedDate: string;
@@ -20,12 +22,12 @@ export interface OrderInput {
 const customerMeasures = (values: Measurements) =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [key, toCustomerMeasure(key as MeasureKey, value as string)]));
 
-/** 주문과 손님의 기본 사이즈, 치수를 함께 저장한다. 둘 중 하나만 저장되는 일은 없다. */
+/** 주문과 손님의 기본 사이즈, 치수, 주소를 함께 저장한다. 둘 중 하나만 저장되는 일은 없다. */
 export async function saveOrder(
   customer: { id: string; name?: string; phone?: string; email?: string; organization?: string },
   input: OrderInput,
   orderId: string | null,
-  customerChanges: { size?: string; measurements: Measurements },
+  customerChanges: { size?: string; address?: string; measurements: Measurements },
 ) {
   const batch = writeBatch(db);
   const { productPrice, orderDate, dueDate, shippedDate, paid, ...rest } = input;
@@ -57,9 +59,9 @@ export async function saveOrder(
       updatedAt: serverTimestamp(),
     });
   }
-  const { size, measurements } = customerChanges;
-  if (size || Object.keys(measurements).length) {
-    batch.update(doc(db, "users", customer.id), { ...(size ? { size } : {}), ...customerMeasures(measurements), updatedAt: serverTimestamp() });
+  const { size, address, measurements } = customerChanges;
+  if (size || address || Object.keys(measurements).length) {
+    batch.update(doc(db, "users", customer.id), { ...(size ? { size } : {}), ...(address ? { address } : {}), ...customerMeasures(measurements), updatedAt: serverTimestamp() });
   }
   await batch.commit();
 }

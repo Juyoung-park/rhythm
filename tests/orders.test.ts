@@ -26,7 +26,9 @@ test("옛 기록의 입력일을 주문일로 쓰지 않는다", () => {
   const created = stamp("2025-11-23T03:00:00Z");
   assert.equal(orderDay({ id: "a", createdAt: created }), "");
   assert.equal(orderDay({ id: "b", orderDate: "2025-3-2", createdAt: created }), "2025-03-02");
-  assert.equal(orderDay({ id: "c", deliveryAddress: "", createdAt: created }), "2025-11-23");
+  assert.equal(orderDay({ id: "c", productId: "p", createdAt: created }), "2025-11-23");
+  // 옛 기록에 배송주소를 나중에 적어도 입력한 날이 주문일이 되지 않는다.
+  assert.equal(orderDay({ id: "d", deliveryAddress: "가상시 1", createdAt: created }), "");
 });
 
 test("최신 주문이 먼저, 날짜 모르는 주문은 뒤로", () => {
