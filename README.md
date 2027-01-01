@@ -1,4 +1,4 @@
-# 리듬아뜰리에
+# 신나리 아뜰리에
 
 수제작 라인댄스복을 소개하고 주문을 관리하는 사이트입니다. Next.js(pages router), Firebase(Auth, Firestore), Tailwind CSS로 만들었고 Vercel에 배포합니다.
 
