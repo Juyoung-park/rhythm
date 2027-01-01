@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'admin@rhythm.com'; }
+
+    // 제품: 누구나 보기, 수정은 관리자만
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 고객 정보: 본인과 관리자만
+    match /users/{uid} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // 주문: 본인 것만 조회·접수·취소·삭제, 나머지는 관리자만
+    match /orders/{id} {
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isAdmin() || (signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'pending');
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']));
+    }
+
+    // 상담 문의: 누구나 접수, 조회·수정은 관리자만
+    match /consultations/{id} {
+      allow create: if isAdmin() || request.resource.data.status == 'pending';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 위에 없는 데이터는 모두 차단 (기본값)
+  }
+}

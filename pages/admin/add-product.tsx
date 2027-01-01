@@ -6,9 +6,11 @@ import { useRouter } from "next/router"
 import { db } from "../../lib/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { handleLogout } from "../../lib/auth"
+import { useAdmin } from "../../lib/useAdmin"
 
 export default function AddProductPage() {
   const router = useRouter()
+  const isAdmin = useAdmin()
   const [form, setForm] = useState({
     name: "",
     price: "",
@@ -347,6 +349,8 @@ export default function AddProductPage() {
     }
   }
 
+
+  if (!isAdmin) return <div className="p-4">로딩 중...</div>
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 p-4">

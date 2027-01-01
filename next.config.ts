@@ -2,10 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: ['firebasestorage.googleapis.com'],
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
+    remotePatterns: [{ protocol: "https", hostname: "firebasestorage.googleapis.com" }],
   },
 };
 
