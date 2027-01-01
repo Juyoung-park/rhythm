@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { signOut } from "firebase/auth";
 import { AdminPage, useAdminData } from "../../components/admin/AdminShell";
+import InstallApp from "../../components/admin/InstallApp";
 import { auth } from "../../lib/firebase";
 import { downloadBackup } from "../../lib/saveData";
 
@@ -38,6 +39,7 @@ export default function MorePage() {
       <div>
         <Link className={row} href="/admin/consultations">상담 문의 {waiting > 0 && <span className="text-ink">새 상담 {waiting}건</span>}</Link>
         <button type="button" className={row} disabled={working} onClick={backup}>{working ? "만드는 중..." : "전체 기록 백업 받기"}</button>
+        <InstallApp className={row} onInstalled={() => notify("앱을 설치했어요. 홈 화면의 '신나리'로 열 수 있어요.")} />
         <Link className={row} href="/products">손님이 보는 사이트</Link>
         <Link className={row} href="/admin/change-password">비밀번호 바꾸기</Link>
         <button type="button" className={`${row} text-brand`} onClick={logout}>로그아웃</button>

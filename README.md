@@ -48,6 +48,7 @@ NEXT_PUBLIC_FIREBASE_EMULATOR=1 npm run dev
 - 옷 그림의 종류와 색은 주문에 적힌 옷 이름과 색상에서 `lib/garment.ts`가 찾습니다. 모르는 이름이나 색은 회색 기본 그림으로 나옵니다.
 - 주문서의 완료 요청일은 `dueDate`, 출고일은 `shippedDate`, 주문 당시 소속은 `customerOrganization`에 저장합니다.
 - 손님이 아직 없는 모임 이름은 관리자 자신의 `users` 문서에 `extraOrganizations`로 저장합니다. 그 문서에 손님 정보가 없으면 손님 목록에 나오지 않습니다.
+- 홈 화면에 설치하는 앱의 이름과 아이콘은 `public/admin.webmanifest`에 있고, 관리자 화면에서만 설치됩니다.
 - 주문 상태는 `lib/orders.ts`의 `normalizeStatus`로 읽습니다.
 
 `main`에 병합하면 Vercel이 운영 사이트에 배포합니다.
