@@ -56,10 +56,10 @@ function Figure({ title, src, viewBox, alt, children }: { title: string; src: st
 
 export function FrontFigure() {
   return (
-    <Figure title="앞모습" src="/measure-front.webp" viewBox="212 190 600 1150" alt="앞모습에 앞 목선 둘레, 소매 길이, 팔 둘레, 앞 암홀둘레, 가슴둘레, 허리와 엉덩이 둘레, 허리부터 재는 길이를 번호로 표시한 그림">
+    <Figure title="앞모습" src="/measure-front.webp" viewBox="212 190 600 1150" alt="앞모습에 앞 목선 둘레, 소매 길이, 팔 둘레, 앞 암홀둘레, 가슴둘레, 앞 상의 길이, 허리와 엉덩이 둘레, 허리부터 재는 길이를 번호로 표시한 그림">
       <Guide y={WL} from={535} to={790} /><Guide y={HL} from={566} to={672} /><Guide y={KNEE} from={528} to={712} />
       <Guide y={ANKLE} from={495} to={752} /><Guide y={FLOOR} from={515} to={790} />
-      <Line k="neckFront" d="M403 245Q446 287 489 245" />
+      <Line k="topFront" d={`M446 266V${MHL + 4}`} /><Line k="neckFront" d="M403 245Q446 287 489 245" />
       <Line k="sleeve" d="M322 272C286 292 284 400 272 490C264 560 258 600 256 652" />
       <Line k="elbowLength" d="M322 272C300 300 302 400 297 470" />
       <Line k="upperArm" d="M304 378H342" /><Line k="elbow" d="M293 470H334" /><Line k="wrist" d="M256 652H312" />
@@ -72,8 +72,8 @@ export function FrontFigure() {
       <Label x={304} y={252}>SP</Label><Label x={589} y={252}>SP</Label><Label x={446} y={250}>FNP</Label>
       <Label x={398} y={362} onCloth>BP</Label><Label x={494} y={362} onCloth>BP</Label>
       <Label x={396} y={WL - 5} onCloth>WL</Label><Label x={385} y={MHL - 4} onCloth>MHL</Label><Label x={375} y={HL - 3} onCloth>HL</Label>
-      <Num k="neckFront" x={446} y={299} /><Num k="sleeve" x={262} y={585} /><Num k="elbowLength" x={299} y={425} /><Num k="upperArm" x={326} y={348} /><Num k="elbow" x={318} y={500} /><Num k="wrist" x={298} y={682} />
-      <Num k="bust" x={446} y={383} /><Num k="armholeFront" x={541} y={314} /><Num k="waist" x={446} y={WL + 5} /><Num k="midHip" x={446} y={MHL + 6} /><Num k="hip" x={446} y={HL + 7} />
+      <Num k="neckFront" x={507} y={229} /><Num k="sleeve" x={262} y={585} /><Num k="elbowLength" x={299} y={425} /><Num k="upperArm" x={326} y={348} /><Num k="elbow" x={318} y={500} /><Num k="wrist" x={298} y={682} />
+      <Num k="bust" x={470} y={383} /><Num k="topFront" x={446} y={438} /><Num k="armholeFront" x={541} y={314} /><Num k="waist" x={506} y={WL + 5} /><Num k="midHip" x={506} y={MHL + 6} /><Num k="hip" x={506} y={HL + 7} />
       <Num k="hipLength" x={658} y={536} /><Num k="kneeLength" x={698} y={700} /><Num k="pants" x={738} y={850} /><Num k="waistHeight" x={778} y={1000} />
     </Figure>
   );
@@ -81,9 +81,9 @@ export function FrontFigure() {
 
 export function BackFigure() {
   return (
-    <Figure title="뒷모습" src="/measure-back.webp" viewBox="212 190 600 1150" alt="뒷모습에 뒤 목선 둘레, 어깨너비, 등 너비, 등 길이, 뒤 암홀둘레, 허리와 엉덩이 둘레, 다리 둘레, 밑 위와 밑 아래 길이를 번호로 표시한 그림">
+    <Figure title="뒷모습" src="/measure-back.webp" viewBox="212 190 600 1150" alt="뒷모습에 뒤 목선 둘레, 어깨너비, 등 너비, 등 길이, 뒤 상의 길이, 뒤 암홀둘레, 허리와 엉덩이 둘레, 다리 둘레, 밑 위와 밑 아래 길이를 번호로 표시한 그림">
       <Guide y={WL} from={535} to={700} /><Guide y={CROTCH} from={458} to={752} /><Guide y={ANKLE} from={495} to={752} />
-      <Line k="shoulder" d="M320 272L446 246L572 272" /><Line k="neckBack" d="M403 237Q446 256 489 237" /><Line k="backLength" d={`M446 246V${WL}`} /><Line k="backWidth" d="M347 378Q446 388 545 378" />
+      <Line k="shoulder" d="M320 272L446 246L572 272" /><Line k="topBack" d={`M474 244V${MHL + 4}`} /><Line k="neckBack" d="M403 237Q446 256 489 237" /><Line k="backLength" d={`M446 246V${WL}`} /><Line k="backWidth" d="M347 378Q446 388 545 378" />
       <Line k="armholeBack" d="M572 272C549 290 535 330 547 362" />
       <Line k="waist" d={`M363 ${WL}Q446 ${WL + 10} 530 ${WL}`} /><Line k="midHip" d={`M343 ${MHL}Q446 ${MHL + 12} 549 ${MHL}`} /><Line k="hip" d={`M327 ${HL}Q446 ${HL + 14} 565 ${HL}`} />
       <Line k="thigh" d="M453 738Q508 750 562 738" /><Line k="knee" d={`M459 ${KNEE}Q492 ${KNEE + 8} 524 ${KNEE}`} /><Line k="calf" d={`M455 ${CALF}Q490 ${CALF + 8} 524 ${CALF}`} /><Line k="ankle" d={`M453 ${ANKLE}Q471 ${ANKLE + 6} 489 ${ANKLE}`} />
@@ -91,8 +91,8 @@ export function BackFigure() {
       <Point x={320} y={272} /><Point x={572} y={272} /><Point x={446} y={246} />
       <Label x={302} y={252}>SP</Label><Label x={590} y={252}>SP</Label><Label x={446} y={228}>BNP</Label>
       <Label x={396} y={WL - 5} onCloth>WL</Label><Label x={385} y={MHL - 4} onCloth>MHL</Label><Label x={375} y={HL - 3} onCloth>HL</Label>
-      <Num k="neckBack" x={507} y={225} /><Num k="shoulder" x={383} y={259} /><Num k="backLength" x={446} y={434} /><Num k="backWidth" x={398} y={383} /><Num k="armholeBack" x={542} y={314} />
-      <Num k="waist" x={446} y={WL + 5} /><Num k="midHip" x={446} y={MHL + 6} /><Num k="hip" x={446} y={HL + 7} />
+      <Num k="topBack" x={474} y={320} /><Num k="neckBack" x={507} y={225} /><Num k="shoulder" x={383} y={259} /><Num k="backLength" x={446} y={434} /><Num k="backWidth" x={398} y={383} /><Num k="armholeBack" x={542} y={314} />
+      <Num k="waist" x={506} y={WL + 5} /><Num k="midHip" x={506} y={MHL + 6} /><Num k="hip" x={506} y={HL + 7} />
       <Num k="thigh" x={508} y={744} /><Num k="knee" x={492} y={KNEE + 4} /><Num k="calf" x={490} y={CALF + 4} /><Num k="ankle" x={520} y={ANKLE - 22} />
       <Num k="rise" x={686} y={584} /><Num k="inseam" x={730} y={940} />
     </Figure>

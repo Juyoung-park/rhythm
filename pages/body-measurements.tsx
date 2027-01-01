@@ -33,7 +33,7 @@ export default function BodyMeasurementsPage() {
             <li>거울을 보며 줄자가 수평인지 확인하세요.</li>
             <li>두 번 재서 같은 값이 나오면 바로 적어 두세요.</li>
             <li>모두 재지 않아도 됩니다. 만들 옷에 필요한 곳만 재주세요.</li>
-            <li>상의와 치마는 어깨나 허리에서 원하는 길이까지 재면 됩니다.</li>
+            <li>치마 길이는 허리선에서 원하는 길이까지 재면 됩니다.</li>
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/my-info?tab=measures" className="inline-flex min-h-14 items-center rounded-md bg-ink px-7 text-lg font-medium text-white hover:bg-black">내 치수 적기</Link>
