@@ -47,7 +47,7 @@ NEXT_PUBLIC_FIREBASE_EMULATOR=1 npm run dev
 - 실제 주문일은 `orderDate`이고, `createdAt`은 입력한 날입니다.
 - 옷 그림의 종류와 색은 주문에 적힌 옷 이름과 색상에서 `lib/garment.ts`가 찾습니다. 모르는 이름이나 색은 회색 기본 그림으로 나옵니다.
 - 주문서의 완료 요청일은 `dueDate`, 출고일은 `shippedDate`, 주문 당시 소속은 `customerOrganization`에 저장합니다.
-- 손님이 아직 없는 모임 이름은 관리자 자신의 `users` 문서에 `extraOrganizations`로 저장합니다. 그 문서는 손님 목록에 나오지 않습니다.
+- 손님이 아직 없는 모임 이름은 관리자 자신의 `users` 문서에 `extraOrganizations`로 저장합니다. 그 문서에 손님 정보가 없으면 손님 목록에 나오지 않습니다.
 - 주문 상태는 `lib/orders.ts`의 `normalizeStatus`로 읽습니다.
 
 `main`에 병합하면 Vercel이 운영 사이트에 배포합니다.
