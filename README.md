@@ -9,8 +9,8 @@
 | `/` `/products` `/order/[productId]` | 소개, 상품 목록, 온라인 주문 |
 | `/login` `/my-info` `/body-measurements` | 로그인, 내 정보와 주문 내역, 치수 재는 법 |
 | `/consultation` | 상담 신청 |
-| `/admin` | 관리자 홈: 손님 찾기, 할 일, 곧 완성할 주문 |
-| `/admin/customers` | 주문 받기: 최근 주문·가나다·소속별 손님 목록, 손님별 예전 주문, 다시 주문, 손님 정보 |
+| `/admin` | 관리자 홈: 손님 찾기, 할 일, 만들 옷 |
+| `/admin/customers` | 주문 받기: 최근 주문·가나다·소속별 손님 목록, 몸 그림 위의 치수, 옷 그림으로 고르는 지난 주문, 다시 주문, 손님 정보 |
 | `/admin/orders` | 주문 현황: 상태별 목록, 제작·전달·입금 표시 |
 | `/admin/products` | 상품 올리기, 고치기, 숨기기 |
 | `/admin/more` `/admin/consultations` `/admin/change-password` | 백업, 상담 문의, 비밀번호 변경 |
@@ -45,6 +45,7 @@ NEXT_PUBLIC_FIREBASE_EMULATOR=1 npm run dev
 - `firestore.rules`는 Firebase 콘솔에 게시된 보안 규칙의 사본입니다. 파일을 고쳐도 자동으로 게시되지 않습니다.
 - 주문마다 그때의 치수를 `measurements`에 저장합니다. 이 항목이 없는 옛 주문은 메모(`specialRequests`)에 치수가 적힌 경우가 많습니다.
 - 실제 주문일은 `orderDate`이고, `createdAt`은 입력한 날입니다.
+- 옷 그림의 종류와 색은 주문에 적힌 옷 이름과 색상에서 `lib/garment.ts`가 찾습니다. 모르는 이름이나 색은 회색 기본 그림으로 나옵니다.
 - 주문 상태는 `lib/orders.ts`의 `normalizeStatus`로 읽습니다.
 
 `main`에 병합하면 Vercel이 운영 사이트에 배포합니다.

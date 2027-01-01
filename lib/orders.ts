@@ -319,6 +319,9 @@ export function inView(order: Order, view: OrderView): boolean {
   return view === "unpaid" ? order.paid === false && status !== "cancelled" : status === view;
 }
 
+/** "2027-01-04"를 "1월 4일"로 줄인다. */
+export const formatShortDay = (day: string): string => day.replace(/^\d+-0?(\d+)-0?(\d+)$/, "$1월 $2일");
+
 /** 많이 쓴 순서로 중복 없이 모은다. */
 export function mostUsed(values: unknown[], limit = Infinity): string[] {
   const counts = new Map<string, number>();

@@ -14,7 +14,7 @@ export default function MeasureTable({ values, size }: { values: Measurements; s
       {size && (
         <p className="flex items-center gap-3">
           <span className="text-lg text-muted">사이즈</span>
-          <strong className="rounded-md bg-ink px-4 py-1 text-2xl font-bold text-white">{size}</strong>
+          <strong className="rounded-md bg-brand px-4 py-1 font-display text-2xl font-semibold text-white">{size}</strong>
         </p>
       )}
       {groups.map(({ title, keys }) => (
@@ -24,8 +24,8 @@ export default function MeasureTable({ values, size }: { values: Measurements; s
             {keys.map((key) => (
               <div key={key} className="border-b border-line py-2 pr-2">
                 <dt className="text-base text-muted">{MEASURES.find((m) => m.key === key)?.label}</dt>
-                <dd className="break-words text-2xl font-bold">
-                  {values[key]}{needsUnit(values[key]) && <span className="ml-0.5 text-base font-normal text-muted">cm</span>}
+                <dd className="break-words font-display text-2xl font-semibold">
+                  {values[key]}{needsUnit(values[key]) && <span className="ml-0.5 font-body text-base font-normal text-muted">cm</span>}
                 </dd>
               </div>
             ))}

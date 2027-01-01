@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTML
 import { normalizeStatus, STATUS_LABEL, type Status } from "../lib/orders";
 
 const styles = {
-  primary: "bg-ink text-white hover:bg-black",
+  primary: "bg-brand text-white hover:bg-brand-dark",
   outline: "border border-edge bg-white text-ink active:bg-surface",
   plain: "text-ink underline underline-offset-4",
   danger: "border border-brand bg-white text-brand hover:bg-brand-tint",
@@ -52,8 +52,8 @@ export function Chips({ label, options, value, onPick }: { label: string; option
           type="button"
           aria-pressed={value === option}
           onClick={() => onPick(option)}
-          className={`min-h-12 rounded-md border px-4 text-lg ${
-            value === option ? "border-ink bg-ink font-bold text-white" : "border-edge bg-white"
+          className={`min-h-12 rounded-md border px-3 text-lg sm:px-4 md:px-3 lg:px-4 ${
+            value === option ? "border-brand bg-brand font-bold text-white" : "border-edge bg-white"
           }`}
         >
           {option}
@@ -65,7 +65,7 @@ export function Chips({ label, options, value, onPick }: { label: string; option
 
 const badge: Record<Status, string> = {
   pending: "bg-brand-tint text-brand-dark",
-  processing: "bg-ink text-white",
+  processing: "bg-brand text-white",
   completed: "border border-line bg-white text-muted",
   cancelled: "border border-line bg-white text-muted line-through",
 };

@@ -36,7 +36,7 @@ export default function CustomerList({ customers, grouped, currentId, searching 
     [customers, view],
   );
   const rows = (list: Customer[]) => (
-    <ul className="space-y-3">
+    <ul className="border-t border-line">
       {list.map((c) => <li key={c.id}><CustomerRow customer={c} last={grouped.get(c.id)?.[0]} current={c.id === currentId} /></li>)}
     </ul>
   );
@@ -81,7 +81,7 @@ export default function CustomerList({ customers, grouped, currentId, searching 
           )}
           {groups.map((group) => (
             <section key={group.label} data-initial={group.label} className="scroll-mt-24">
-              <h2 className="mb-2 border-b-2 border-ink pb-1 text-xl font-bold">{group.label} <span className="text-base font-normal text-muted">{group.customers.length}명</span></h2>
+              <h2 className="mb-2 border-b border-ink pb-1 font-display text-xl font-semibold">{group.label} <span className="text-base font-normal text-muted">{group.customers.length}명</span></h2>
               {rows(group.customers)}
             </section>
           ))}
@@ -96,9 +96,9 @@ export default function CustomerList({ customers, grouped, currentId, searching 
               <button
                 type="button" aria-expanded={open} disabled={searching}
                 onClick={() => setOpened(open ? opened.filter((label) => label !== group.label) : [...opened, group.label])}
-                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left ${open ? "border-ink bg-surface" : "border-line bg-white"}`}
+                className={`flex min-h-14 w-full items-center justify-between gap-3 border-b px-2 py-3 text-left ${open ? "border-ink bg-surface" : "border-line"}`}
               >
-                <span className="text-xl font-bold">{group.label}</span>
+                <span className="font-display text-xl font-semibold">{group.label}</span>
                 <span className="flex shrink-0 items-center gap-3 text-lg text-muted">
                   {group.customers.length}명
                   {!searching && (
@@ -107,7 +107,7 @@ export default function CustomerList({ customers, grouped, currentId, searching 
                 </span>
               </button>
             </h2>
-            {open && <div className="mt-3 border-l-2 border-ink pl-3">{rows(group.customers)}</div>}
+            {open && <div>{rows(group.customers)}</div>}
           </section>
         );
       })}

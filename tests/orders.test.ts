@@ -5,6 +5,7 @@ import {
   measureSummary, measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
   groupByInitial, groupByOrganization, inView, organizationNames, sameOrganization, sortCustomers,
 } from "../lib/orders.ts";
+import { garmentColors, garmentPrint, garmentShape } from "../lib/garment.ts";
 
 const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
 
@@ -104,4 +105,15 @@ test("소속 목록은 중복 없이 나오고 띄어쓰기만 다른 새 소속
 
 test("숫자로 적힌 치수에만 cm를 붙인다", () => {
   assert.equal(measureSummary({ waistCircumference: "72.5", sleeveLength: "7부", skirtLength: "60/65" }), "허리 72.5cm · 소매 7부 · 치마길이 60/65cm");
+});
+
+test("옷 이름과 색상을 그림 종류와 색으로 바꾼다", () => {
+  const shapes = { "1단 스커트 + 속바지": "skirt", "2단 사선 랩 스커트": "wrap", "3단 캉캉 스커트": "tiered", 속바지: "shorts", 통바지: "pants", "라운드 티": "top", "리본 티셔츠": "top", "스트랩 가디건": "cardigan", "레이스 원피스": "dress", 나시: "sleeveless", neko: "other" };
+  for (const [name, shape] of Object.entries(shapes)) assert.equal(garmentShape(name), shape, name);
+  assert.deepEqual(garmentColors("검정, 빨강"), ["#2c2529", "#c9142c"]);
+  assert.deepEqual(garmentColors("연보라"), ["#b9a0d6"]);
+  assert.deepEqual(garmentColors("체리 핑크"), ["#d42a63"]);
+  assert.deepEqual(garmentColors("모름"), []);
+  assert.equal(garmentPrint("검정 장미무늬"), "print");
+  assert.equal(garmentPrint("파랑 반짝이"), "shine");
 });

@@ -35,7 +35,7 @@ export default function OrdersPage() {
         {ORDER_VIEWS.map((v) => (
           <Link
             key={v} href={`/admin/orders?s=${v}`} replace shallow onClick={() => setLimit(PAGE)} aria-current={v === view ? "true" : undefined}
-            className={`flex min-h-12 items-center rounded-md border px-4 text-lg ${v === view ? "border-ink bg-ink font-bold text-white" : "border-edge bg-white"}`}
+            className={`flex min-h-12 items-center rounded-md border px-4 text-lg ${v === view ? "border-brand bg-brand font-bold text-white" : "border-edge bg-white"}`}
           >
             {VIEW_LABEL[v]} {orders.filter((o) => inView(o, v)).length}
           </Link>
@@ -53,10 +53,10 @@ export default function OrdersPage() {
             <OrderCard
               key={order.id} order={order}
               title={owner
-                ? <Link href={`/admin/customers?c=${encodeURIComponent(owner)}`} className="mb-1 flex min-h-12 items-center text-2xl font-bold text-ink underline underline-offset-4">{order.customerName || "이름 없음"}</Link>
-                : <p className="mb-1 flex min-h-12 items-center text-2xl font-bold">{order.customerName || "이름 없음"}</p>}
+                ? <Link href={`/admin/customers?c=${encodeURIComponent(owner)}`} className="flex min-h-12 items-center font-display text-2xl font-semibold text-ink underline decoration-1 underline-offset-4">{order.customerName || "이름 없음"}</Link>
+                : <p className="flex min-h-12 items-center font-display text-2xl font-semibold">{order.customerName || "이름 없음"}</p>}
             >
-              <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
+              <div className="flex flex-wrap gap-3 empty:hidden">
                 {status === "pending" && <Button disabled={off} className="flex-1 whitespace-nowrap" onClick={() => change(order, { status: "processing" }, "제작 중으로 바꿨어요.")}>제작 시작</Button>}
                 {status === "processing" && <Button disabled={off} className="flex-1 whitespace-nowrap" onClick={() => change(order, { status: "completed" }, "전달 완료로 바꿨어요.")}>전달했어요</Button>}
                 {canPay && <Button kind="outline" disabled={off} className="flex-1 whitespace-nowrap" onClick={() => change(order, { paid: true }, "돈 받음으로 바꿨어요.")}>돈 받았어요</Button>}
