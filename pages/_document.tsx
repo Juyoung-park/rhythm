@@ -5,7 +5,8 @@ export default function Document() {
     <Html lang="ko">
       <Head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <meta name="theme-color" content="#181314" />
+        <link rel="apple-touch-icon" href="/app-icon-180.png" />
+        <meta name="theme-color" content="#8c1027" />
       </Head>
       <body>
         <Main />
