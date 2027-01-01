@@ -5,7 +5,7 @@ import { AdminPage, useAdminData } from "../../components/admin/AdminShell";
 import { auth } from "../../lib/firebase";
 import { downloadBackup } from "../../lib/saveData";
 
-const row = "flex min-h-16 w-full items-center justify-between gap-3 rounded-lg border border-line bg-white px-5 text-left text-xl font-bold active:bg-surface";
+const row = "flex min-h-16 w-full items-center justify-between gap-3 border-b border-line bg-white px-2 text-left text-xl font-bold active:bg-surface";
 
 export default function MorePage() {
   const { consultations, orders, ownerOf, ready, notify, setError } = useAdminData();
@@ -35,7 +35,7 @@ export default function MorePage() {
 
   return (
     <AdminPage narrow title="더보기" needsData={false}>
-      <div className="space-y-3">
+      <div>
         <Link className={row} href="/admin/consultations">상담 문의 {waiting > 0 && <span className="text-ink">새 상담 {waiting}건</span>}</Link>
         <button type="button" className={row} disabled={working} onClick={backup}>{working ? "만드는 중..." : "전체 기록 백업 받기"}</button>
         <Link className={row} href="/products">손님이 보는 사이트</Link>

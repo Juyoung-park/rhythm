@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import {
   byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
   measureSummary, measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
-  groupByInitial, groupByOrganization, inView, sortCustomers,
+  groupByInitial, groupByOrganization, inView, organizationNames, sameOrganization, sortCustomers,
 } from "../lib/orders.ts";
+import { garmentColors, garmentPrint, garmentShape } from "../lib/garment.ts";
 
 const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
 
@@ -95,6 +96,34 @@ test("손님을 소속별로 묶고 소속 없는 손님은 맨 뒤에 둔다", 
   assert.deepEqual(groups.map((g) => [g.label, g.customers.map((c) => c.id)]), [["가람팀", ["4", "2", "5"]], ["하늘팀", ["1"]], ["소속 없음", ["3"]]]);
 });
 
+test("소속 목록은 중복 없이 나오고 띄어쓰기만 다른 새 소속은 있는 이름을 쓴다", () => {
+  const names = organizationNames([{ id: "1", organization: "하늘팀" }, { id: "2", organization: "가람 팀" }, { id: "3", organization: "가람 팀" }, { id: "4", organization: "가람팀" }, { id: "5" }]);
+  assert.deepEqual(names.general, ["가람 팀", "하늘팀"]);
+  assert.equal(sameOrganization(names.general, " 가람팀 "), "가람 팀");
+  assert.equal(sameOrganization(names.general, "바다팀"), undefined);
+});
+
 test("숫자로 적힌 치수에만 cm를 붙인다", () => {
   assert.equal(measureSummary({ waistCircumference: "72.5", sleeveLength: "7부", skirtLength: "60/65" }), "허리 72.5cm · 소매 7부 · 치마길이 60/65cm");
+});
+
+test("옷 이름과 색상을 그림 종류와 색으로 바꾼다", () => {
+  const shapes = { "1단 스커트 + 속바지": "skirt", "2단 사선 랩 스커트": "wrap", "3단 캉캉 스커트": "tiered", 속바지: "shorts", 통바지: "pants", "라운드 티": "top", "리본 티셔츠": "top", "스트랩 가디건": "cardigan", "레이스 원피스": "dress", 나시: "sleeveless", neko: "other" };
+  for (const [name, shape] of Object.entries(shapes)) assert.equal(garmentShape(name), shape, name);
+  assert.deepEqual(garmentColors("검정, 빨강"), ["#2c2529", "#c9142c"]);
+  assert.deepEqual(garmentColors("연보라"), ["#b9a0d6"]);
+  assert.deepEqual(garmentColors("체리 핑크"), ["#d42a63"]);
+  assert.deepEqual(garmentColors("모름"), []);
+  assert.equal(garmentPrint("검정 장미무늬"), "print");
+  assert.equal(garmentPrint("파랑 반짝이"), "shine");
+});
+
+test("소속을 컨트리클럽과 일반으로 나누고 저장된 묶음을 먼저 따른다", () => {
+  const names = organizationNames([
+    { id: "1", organization: "논현동" }, { id: "2", organization: "수원 지부" }, { id: "3", organization: "하늘팀" },
+    { id: "4", organization: "바다팀", organizationType: "country" }, { id: "5", organization: "바다팀" }, { id: "6", organization: "과천", organizationType: "general" },
+  ]);
+  assert.deepEqual(names.general, ["과천", "하늘팀"]);
+  for (const name of ["논현동", "수원 지부", "바다팀", "인천지부"]) assert.ok(names.country.includes(name), name);
+  for (const name of ["수원지부", "과천"]) assert.ok(!names.country.includes(name), name);
 });

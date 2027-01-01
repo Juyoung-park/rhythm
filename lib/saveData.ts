@@ -1,6 +1,6 @@
 import { addDoc, collection, deleteDoc, deleteField, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "./firebase";
-import { toCustomerMeasure, type MeasureKey, type Measurements, type Status } from "./orders";
+import { toCustomerMeasure, type MeasureKey, type Measurements, type OrganizationType, type Status } from "./orders";
 
 export interface OrderInput {
   productName: string;
@@ -66,6 +66,7 @@ export interface CustomerInput {
   name: string;
   phone: string;
   organization: string;
+  organizationType: string;
   address: string;
   size: string;
   additionalInfo: string;
@@ -80,6 +81,13 @@ export async function saveCustomer(id: string | null, input: CustomerInput, meas
   else batch.set(ref, { ...data, email: "", createdAt: serverTimestamp() });
   await batch.commit();
   return ref.id;
+}
+
+/** 한 소속의 손님을 모두 컨트리클럽이나 일반으로 옮긴다. */
+export async function moveOrganization(customerIds: string[], organizationType: OrganizationType) {
+  const batch = writeBatch(db);
+  customerIds.forEach((id) => batch.update(doc(db, "users", id), { organizationType, updatedAt: serverTimestamp() }));
+  await batch.commit();
 }
 
 /** 고객, 주문, 상품, 상담을 파일 하나로 내려받는다. */

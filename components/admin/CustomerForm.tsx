@@ -1,11 +1,12 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
-  cleanMeasurements, formatPhone, invalidMeasures, measureLabel, MEASURES, mostUsed,
-  type Customer, type MeasureKey, type Measurements,
+  cleanMeasurements, formatPhone, invalidMeasures, measureLabel, MEASURES, organizationNames, sameOrganization,
+  type Customer, type MeasureKey, type Measurements, type OrganizationType,
 } from "../../lib/orders";
 import { deleteCustomer, saveCustomer } from "../../lib/saveData";
 import MeasureInputs from "../MeasureInputs";
-import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "../ui";
+import OrganizationField from "./OrganizationField";
+import { Button, ConfirmDelete, ErrorNote, Field } from "../ui";
 
 interface Props {
   customer?: Customer;
@@ -23,13 +24,17 @@ export default function CustomerForm({ customer, initialName = "", customers, on
   const [form, setForm] = useState({
     name: customer?.name ?? initialName,
     phone: formatPhone(customer?.phone),
-    organization: customer?.organization ?? "",
     address: customer?.address ?? "",
     size: customer?.size ?? "",
     additionalInfo: customer?.additionalInfo ?? "",
     carNumber: String(customer?.carNumber ?? ""),
   });
   const [measures, setMeasures] = useState<Measurements>(before);
+  const organizations = useMemo(() => organizationNames(customers), [customers]);
+  const [belongs, setBelongs] = useState<{ type: OrganizationType | ""; value: string; adding: boolean }>(() => {
+    const value = customer?.organization?.trim() ?? "";
+    return { type: value ? (sameOrganization(organizations.country, value) ? "country" : "general") : "", value, adding: false };
+  });
   const [more, setMore] = useState(!!customer);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +49,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
     const filled = cleanMeasurements(measures);
     const wrong = invalidMeasures(filled);
     if (!name) return setError("이름을 적어주세요.");
+    if (belongs.type && !belongs.value.trim()) return setError(belongs.type === "country" ? "지부를 골라주세요. 모르면 '지부 모름'을 고르세요." : "모임을 골라주세요. 없으면 '소속 없음'을 누르세요.");
     if (wrong.length) return setError(`${wrong.map(measureLabel).join(", ")} 치수는 숫자로 적어주세요.`);
     if (!navigator.onLine) return setError("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러주세요.");
     busy.current = true;
@@ -51,11 +57,17 @@ export default function CustomerForm({ customer, initialName = "", customers, on
     setError("");
     try {
       const input = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()])) as typeof form;
+      // 새로 적은 이름이 이미 있는 소속이면 그 이름과 묶음을 따른다.
+      const typed = belongs.value.trim();
+      const country = belongs.adding ? sameOrganization(organizations.country, typed) : undefined;
+      const general = belongs.adding ? sameOrganization(organizations.general, typed) : undefined;
+      const organization = country ?? general ?? typed;
+      const organizationType = country ? "country" : general ? "general" : belongs.type;
       const phone = input.phone.replace(/\D/g, "");
       // 임시 번호는 화면에 안 보이므로, 손대지 않았으면 원래 값을 그대로 둔다.
       input.phone = phone || (customer?.phone && !formatPhone(customer.phone) ? customer.phone : "");
       const cleared = (Object.keys(before) as MeasureKey[]).filter((key) => !filled[key]);
-      const id = await saveCustomer(customer?.id ?? null, input, filled, cleared);
+      const id = await saveCustomer(customer?.id ?? null, { ...input, organization, organizationType }, filled, cleared);
       onDone(id, customer ? "손님 정보를 고쳤어요." : "새 손님을 저장했어요.");
     } catch (e) {
       console.error("손님 저장 실패:", e);
@@ -80,10 +92,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
         </div>
       )}
       <Field label="전화번호" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="모르면 비워 두세요" />
-      <div>
-        <Field label="소속" value={form.organization} onChange={(e) => set("organization")(e.target.value)} placeholder="팀이나 선생님 이름" />
-        <Chips label="자주 쓰는 소속" options={mostUsed(customers.map((c) => c.organization), 6)} value={form.organization} onPick={set("organization")} />
-      </div>
+      <OrganizationField names={organizations} {...belongs} onChange={setBelongs} />
       {more ? (
         <>
           <Field label="사이즈" value={form.size} onChange={(e) => set("size")(e.target.value)} placeholder="예: L, 77" />

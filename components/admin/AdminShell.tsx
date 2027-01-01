@@ -87,6 +87,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const open = data.orders.filter((o) => inView(o, "pending") || inView(o, "processing")).length;
   const isCurrent = (href: string) => (href === "/admin/more" ? UNDER_MORE.includes(router.pathname) : router.pathname === href);
 
+  const inDetail = router.pathname === "/admin/customers" && !!(router.query.c || router.query.form);
+
   if (!isAdmin || !router.isReady) {
     return <p className="min-h-screen bg-surface p-8 text-center text-xl">잠시만 기다려주세요...</p>;
   }
@@ -96,34 +98,31 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <div className="min-h-screen bg-surface pb-28 text-ink lg:pb-8 lg:pl-56">
+      <div className={`min-h-screen bg-white text-ink md:pb-0 md:pl-24 ${inDetail ? "" : "pb-24"}`}>
+        {/* 폰에서는 아래, 태블릿과 PC에서는 왼쪽에 둔다. 폰의 손님 화면에서는 주문 단추에 자리를 내준다. */}
         <nav
           aria-label="관리자 메뉴"
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:border-0 lg:bg-ink lg:text-white lg:right-auto lg:w-56 lg:p-4"
+          className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:block md:w-24 md:overflow-y-auto md:border-0 md:bg-brand md:px-2 md:py-4 ${inDetail ? "hidden" : ""}`}
         >
-          <p className="hidden pb-6 pl-3 pt-2 text-xl font-display font-semibold lg:block">{BRAND.name}</p>
-          <div className="mx-auto grid max-w-3xl grid-cols-5 lg:grid-cols-1 lg:gap-2">
+          <div className="grid grid-cols-5 md:grid-cols-1 md:gap-2">
             {MENU.map((item) => {
               const current = isCurrent(item.href);
               return (
                 <Link
                   key={item.href} href={item.href} aria-current={current ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-bold lg:min-h-14 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:px-4 lg:text-lg ${
-                    current ? "text-ink lg:bg-white" : "text-muted lg:text-white/80 lg:hover:bg-white/10"
+                  className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 whitespace-nowrap text-sm font-bold ${
+                    current ? "text-brand md:bg-white" : "text-muted md:text-white md:hover:bg-brand-dark"
                   }`}
                 >
-                  <span className={`relative rounded-full px-3 py-0.5 lg:p-0 ${current ? "bg-ink text-white lg:bg-transparent lg:text-ink" : ""}`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={item.icon === ICONS.more ? 3.5 : 2} strokeLinecap="round" strokeLinejoin="round">
+                  <span className="relative">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={item.icon === ICONS.more ? 3.5 : 2} strokeLinecap="round" strokeLinejoin="round">
                       <path d={item.icon} />
                     </svg>
                     {item.href === "/admin/orders" && open > 0 && (
-                      <span aria-label={`진행 중 ${open}건`} className="absolute -right-3 -top-1 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 text-white lg:hidden">{open}</span>
+                      <span aria-label={`진행 중 ${open}건`} className={`absolute -right-4 -top-1.5 min-w-5 rounded-full px-1 text-center text-xs leading-5 ${current ? "bg-brand text-white" : "bg-brand text-white md:bg-white md:text-brand"}`}>{open}</span>
                     )}
                   </span>
                   {item.label}
-                  {item.href === "/admin/orders" && open > 0 && (
-                    <span aria-hidden="true" className="ml-auto hidden min-w-7 rounded-full bg-brand px-2 text-center text-sm leading-7 text-white lg:block">{open}</span>
-                  )}
                 </Link>
               );
             })}
@@ -133,13 +132,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         {children}
 
         {notice && (
-          <div role="status" className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg bg-ink p-4 text-lg font-bold text-white lg:bottom-6">
+          <div role="status" className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg bg-ink p-4 text-lg font-bold text-white md:bottom-6">
             {notice.text}
             {notice.undo && <button type="button" onClick={notice.undo} className="min-h-12 shrink-0 px-2 text-white underline">되돌리기</button>}
           </div>
         )}
         {error && (
-          <div className="fixed inset-x-4 bottom-24 z-30 mx-auto max-w-xl lg:bottom-6"><ErrorNote>{error}</ErrorNote></div>
+          <div className="fixed inset-x-4 bottom-24 z-30 mx-auto max-w-xl md:bottom-6"><ErrorNote>{error}</ErrorNote></div>
         )}
       </div>
     </AdminContext.Provider>
@@ -147,19 +146,22 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 }
 
 /** 페이지마다 같은 제목 줄과 여백을 쓰게 하는 틀. */
-export function AdminPage({ title, back, narrow, needsData = true, children }: {
+export function AdminPage({ title, back, narrow, wide, bare, needsData = true, children }: {
   title: string;
   back?: { label: string; onClick: () => void; phoneOnly?: boolean };
   narrow?: boolean;
+  wide?: boolean;
+  /** 홈처럼 사진으로 시작하는 화면은 제목 줄 없이 제목만 읽히게 한다. */
+  bare?: boolean;
   needsData?: boolean;
   children: ReactNode;
 }) {
   const { ready, failed } = useAdminData();
-  const width = narrow ? "max-w-2xl" : "max-w-5xl";
+  const width = narrow ? "max-w-2xl" : wide ? "max-w-7xl" : "max-w-5xl";
   return (
     <>
       <Head><title>{`${title} | ${BRAND.name}`}</title></Head>
-      <header className="sticky top-0 z-10 border-b-2 border-line bg-white">
+      <header className={bare ? "sr-only" : "sticky top-0 z-20 border-b border-line bg-white md:z-10"}>
         <div className={`mx-auto flex min-h-16 items-center gap-2 px-4 ${width}`}>
           {back && (
             <button type="button" onClick={back.onClick} className={`min-h-12 shrink-0 pr-3 text-lg font-bold text-ink ${back.phoneOnly ? "md:hidden" : ""}`}>
@@ -169,7 +171,7 @@ export function AdminPage({ title, back, narrow, needsData = true, children }: {
           <h1 className="font-display text-2xl font-semibold">{title}</h1>
         </div>
       </header>
-      <main className={`mx-auto space-y-6 px-4 py-5 ${width}`}>
+      <main className={`mx-auto space-y-6 px-4 ${bare ? "pb-8" : "py-5"} ${width}`}>
         {needsData && failed && <ErrorNote>자료를 불러오지 못했어요. 인터넷을 확인하고 화면을 새로 열어주세요.</ErrorNote>}
         {needsData && !ready ? !failed && <p className="p-8 text-center text-xl">불러오는 중...</p> : children}
       </main>

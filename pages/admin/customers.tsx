@@ -1,18 +1,18 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import { AdminPage, useAdminData } from "../../components/admin/AdminShell";
+import CustomerDetail from "../../components/admin/CustomerDetail";
 import CustomerForm from "../../components/admin/CustomerForm";
 import CustomerList from "../../components/admin/CustomerList";
-import OrderCard from "../../components/admin/OrderCard";
 import OrderForm from "../../components/admin/OrderForm";
-import MeasureTable from "../../components/MeasureTable";
-import { Button, Card, SearchInput } from "../../components/ui";
-import { cleanMeasurements, formatPhone, matchesSearch, sortCustomers } from "../../lib/orders";
+import { Button, SearchInput } from "../../components/ui";
+import { matchesSearch, sortCustomers, TYPE_LABEL, type CustomerGroup, type OrganizationType } from "../../lib/orders";
 import { one } from "../../lib/query";
+import { moveOrganization } from "../../lib/saveData";
 
 export default function CustomersPage() {
   const router = useRouter();
-  const { customers, orders, grouped, notify } = useAdminData();
+  const { customers, orders, grouped, notify, setError } = useAdminData();
   const [search, setSearch] = useState(() => one(router.query.q));
 
   const customerId = one(router.query.c);
@@ -28,8 +28,19 @@ export default function CustomersPage() {
   const base = orders.find((o) => o.id === orderId);
   const showDetail = !!(customerId || form);
 
+  const move = async (group: CustomerGroup, type: OrganizationType) => {
+    if (!navigator.onLine) return setError("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러주세요.");
+    const ids = group.customers.map((c) => c.id);
+    const run = (to: OrganizationType, undo?: () => void) =>
+      moveOrganization(ids, to).then(() => notify(`'${group.label}'을(를) ${TYPE_LABEL[to]}으로 옮겼어요.`, undo)).catch((e) => {
+        console.error("소속 옮기기 실패:", e);
+        setError("옮기지 못했어요. 다시 눌러주세요.");
+      });
+    await run(type, () => run(type === "country" ? "general" : "country"));
+  };
+
   let detail = (
-    <p className="hidden rounded-lg border border-dashed border-edge p-10 text-center text-xl text-muted md:block">
+    <p className="hidden bg-surface p-10 text-center text-xl text-muted md:block">
       손님을 누르면 예전 주문이 나와요.
     </p>
   );
@@ -55,54 +66,27 @@ export default function CustomersPage() {
       />
     );
   } else if (customer) {
-    const phone = formatPhone(customer.phone);
-    const measures = cleanMeasurements(customer);
     detail = (
-      <div className="space-y-4">
-        <Card>
-          <h2 className="text-2xl font-bold">{customer.name}</h2>
-          {customer.organization && (
-            <button type="button" className="min-h-12 text-left text-lg text-ink underline underline-offset-4"
-              onClick={() => { setSearch(customer.organization ?? ""); go({}); }}>
-              {customer.organization} 손님 모두 보기
-            </button>
-          )}
-          {phone && <a href={`tel:${phone}`} className="block min-h-12 py-2 text-lg text-ink underline underline-offset-4">{phone} 전화하기</a>}
-          <div className="my-3">
-            {customer.size || Object.keys(measures).length
-              ? <MeasureTable values={measures} size={customer.size} />
-              : <p className="text-lg text-muted">저장된 치수가 없어요.</p>}
-          </div>
-          {customer.address && <p className="mt-1 text-lg"><b>주소</b> {customer.address}</p>}
-          {customer.additionalInfo && <p className="mt-2 whitespace-pre-wrap rounded-md bg-surface p-3 text-lg">{customer.additionalInfo}</p>}
-          <Button kind="plain" className="!px-0" onClick={() => go({ c: customer.id, form: "customer" })}>손님 정보 고치기</Button>
-        </Card>
-        <Button className="w-full text-xl" onClick={() => go({ c: customer.id, form: "new" })}>다른 옷 새로 주문</Button>
-        <h3 className="text-xl font-bold">예전 주문 {history.length}건</h3>
-        {history.length === 0 && <p className="text-lg">아직 주문이 없어요.</p>}
-        {history.map((order) => (
-          <OrderCard key={order.id} order={order}>
-            <div className="mt-4 flex gap-3">
-              <Button className="flex-1" onClick={() => go({ c: customer.id, form: "again", o: order.id })}>이대로 다시 주문</Button>
-              <Button kind="outline" onClick={() => go({ c: customer.id, form: "edit", o: order.id })}>고치기</Button>
-            </div>
-          </OrderCard>
-        ))}
-      </div>
+      <CustomerDetail
+        key={customer.id} customer={customer} history={history}
+        onShowGroup={() => { setSearch(customer.organization ?? ""); go({}); }}
+        onEditCustomer={() => go({ c: customer.id, form: "customer" })}
+        onOrder={(next, order) => go({ c: customer.id, form: next, ...(order && { o: order.id }) })}
+      />
     );
   }
 
   const inForm = !!form && !!customerId;
   return (
     <AdminPage
-      title="주문 받기"
+      wide title="주문 받기"
       back={showDetail ? { label: inForm ? "손님" : "목록", phoneOnly: true, onClick: () => go(inForm ? { c: customerId } : {}) } : undefined}
     >
-      <div className="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start md:gap-6">
+      <div className="md:grid md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-6">
         <section className={`space-y-4 ${showDetail ? "hidden md:block" : ""}`}>
           <SearchInput label="손님 찾기" value={search} placeholder="손님 이름이나 소속" onChange={setSearch} />
           <Button kind="outline" className="w-full" onClick={() => go({ form: "customer" })}>+ 새 손님</Button>
-          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} />
+          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} onMove={move} />
           {search && found.length === 0 && <p className="text-lg">찾는 손님이 없어요. 새 손님으로 적어주세요.</p>}
         </section>
         <div>{detail}</div>
