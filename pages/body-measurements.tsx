@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BackFigure, FrontFigure, SideFigure } from "../components/site/MeasureFigure";
 import { SitePage } from "../components/site/SiteShell";
-import { GUIDE } from "../lib/measureGuide";
+import { GUIDE, guideNumber } from "../lib/measureGuide";
 
 export default function BodyMeasurementsPage() {
   return (
@@ -16,9 +16,9 @@ export default function BodyMeasurementsPage() {
           <section key={group.title} className="mb-12 break-inside-avoid">
             <h2 className="font-display text-3xl font-semibold">{group.title}</h2>
             <dl className="mt-4 border-t-2 border-ink">
-              {group.items.map(([n, name, text]) => (
-                <div key={n} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-line py-3 text-lg">
-                  <span className="row-span-2 mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: group.color }}>{n}</span>
+              {group.items.map(([key, name, text]) => (
+                <div key={key} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-line py-3 text-lg">
+                  <span className="row-span-2 mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-base font-bold text-white" style={{ background: group.color }}>{guideNumber(key)}</span>
                   <dt className="font-bold">{name}</dt>
                   <dd className="text-muted">{text}</dd>
                 </div>
