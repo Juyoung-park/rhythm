@@ -615,16 +615,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {!isNew && (
-              <div className="mt-8 rounded-2xl border border-primary-100 bg-primary-50/70 p-5 text-left text-sm text-primary-700">
-                <p className="font-semibold text-primary-800">관리자 체험 계정</p>
-                <p className="mt-2 leading-relaxed">
-                  이메일: <span className="font-medium">admin@rhythm.com</span>
-                  <br />비밀번호: <span className="font-medium">admin123</span>
-                </p>
-              </div>
-            )}
-
             <div className="mt-8 rounded-2xl border border-yellow-200/70 bg-yellow-50/80 p-5 text-left text-sm text-yellow-800">
               <h3 className="text-sm font-semibold text-yellow-900">Firebase 설정이 필요하신가요?</h3>
               <ul className="mt-3 space-y-1 text-xs text-yellow-700">

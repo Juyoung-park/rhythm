@@ -73,7 +73,7 @@ service cloud.firestore {
 1. Go to `http://localhost:3000/login`
 2. Use these credentials:
    - Email: `admin@rhythm.com`
-   - Password: `admin123`
+   - Password: (비공개, 저장소에 적지 마세요)
 3. If the account doesn't exist, create it first
 
 ### 2. Test Admin Features

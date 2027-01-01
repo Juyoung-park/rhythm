@@ -1336,6 +1336,12 @@ const AdminPage = () => {
             >
               주문 상세 관리
             </Link>
+            <Link
+              href="/admin/change-password"
+              className="bg-white text-gray-700 border border-gray-300 px-6 py-2 rounded-lg hover:text-purple-600 transition-colors"
+            >
+              비밀번호 변경
+            </Link>
           </div>
         </div>
 
