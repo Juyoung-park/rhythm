@@ -1,5 +1,5 @@
-import { addDoc, collection, deleteDoc, deleteField, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
-import { db } from "./firebase";
+import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { auth, db } from "./firebase";
 import { toCustomerMeasure, type MeasureKey, type Measurements, type OrganizationType, type Status } from "./orders";
 
 export interface OrderInput {
@@ -106,6 +106,13 @@ export async function moveOrganization(customerIds: string[], organizationType: 
   const batch = writeBatch(db);
   customerIds.forEach((id) => batch.update(doc(db, "users", id), { organizationType, updatedAt: serverTimestamp() }));
   await batch.commit();
+}
+
+/** 손님이 아직 없는 모임 이름을 관리자 자신의 문서에 넣거나 뺀다. 저장소와 화면 코드가 공개라 이름을 코드에 적지 않는다. */
+export async function keepOrganization(name: string, keep: boolean) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error("로그인이 필요합니다.");
+  await setDoc(doc(db, "users", uid), { extraOrganizations: keep ? arrayUnion(name) : arrayRemove(name) }, { merge: true });
 }
 
 /** 고객, 주문, 상품, 상담을 파일 하나로 내려받는다. */

@@ -318,16 +318,21 @@ export function organizationType(group: CustomerGroup): OrganizationType {
   return /컨트리/.test(group.label) || sameOrganization(BRANCHES, group.label) ? "country" : "general";
 }
 
-/** 고를 수 있는 소속 이름, 묶음마다 가나다 순 */
-export function organizationNames(customers: Customer[]): Record<OrganizationType, string[]> {
+/** 고를 수 있는 소속 이름, 묶음마다 가나다 순. extra는 손님이 아직 없어도 미리 넣어 둔 모임 이름 */
+export function organizationNames(customers: Customer[], extra: string[] = []): Record<OrganizationType, string[]> {
   const names: Record<OrganizationType, string[]> = { country: [], general: [] };
   const groups = groupByOrganization(customers).filter((group) => group.label !== NO_ORGANIZATION);
   for (const group of groups) names[organizationType(group)].push(group.label);
   const used = groups.map((group) => group.label);
   names.country.push(...BRANCHES.filter((branch) => !sameOrganization(used, branch)));
+  names.general.push(...unusedNames(extra, [...used, ...names.country]));
+  names.general.sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
   names.country.sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
   return names;
 }
+
+/** 미리 넣어 둔 이름 가운데 아직 쓰이지 않은 것 */
+export const unusedNames = (extra: string[], used: string[]): string[] => extra.filter((name) => !sameOrganization(used, name));
 
 /** 띄어쓰기나 대소문자만 다른 소속이 이미 있으면 그 이름을 돌려준다. */
 export const sameOrganization = (names: string[], name: string): string | undefined =>

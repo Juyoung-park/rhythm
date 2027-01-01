@@ -6,13 +6,13 @@ import CustomerForm from "../../components/admin/CustomerForm";
 import CustomerList from "../../components/admin/CustomerList";
 import OrderForm from "../../components/admin/OrderForm";
 import { Button, SearchInput } from "../../components/ui";
-import { matchesSearch, sortCustomers, TYPE_LABEL, type CustomerGroup, type OrganizationType } from "../../lib/orders";
+import { matchesSearch, organizationNames, sortCustomers, TYPE_LABEL, unusedNames, type CustomerGroup, type OrganizationType } from "../../lib/orders";
 import { one } from "../../lib/query";
-import { moveOrganization } from "../../lib/saveData";
+import { keepOrganization, moveOrganization } from "../../lib/saveData";
 
 export default function CustomersPage() {
   const router = useRouter();
-  const { customers, orders, grouped, notify, setError } = useAdminData();
+  const { customers, extraOrganizations, orders, grouped, notify, setError } = useAdminData();
   const [search, setSearch] = useState(() => one(router.query.q));
 
   const customerId = one(router.query.c);
@@ -39,6 +39,23 @@ export default function CustomersPage() {
     await run(type, () => run(type === "country" ? "general" : "country"));
   };
 
+  const unused = unusedNames(extraOrganizations, customers.map((c) => c.organization ?? ""));
+  const keep = async (name: string, on: boolean) => {
+    if (!navigator.onLine) {
+      setError("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러주세요.");
+      return false;
+    }
+    try {
+      await keepOrganization(name, on);
+      notify(on ? `'${name}'을(를) 모임 목록에 넣었어요.` : `'${name}'을(를) 모임 목록에서 뺐어요.`);
+      return true;
+    } catch (e) {
+      console.error("모임 이름 저장 실패:", e);
+      setError("저장하지 못했어요. 다시 눌러주세요.");
+      return false;
+    }
+  };
+
   let detail = (
     <p className="hidden bg-surface p-10 text-center text-xl text-muted md:block">
       손님을 누르면 예전 주문이 나와요.
@@ -47,7 +64,7 @@ export default function CustomersPage() {
   if (form === "customer") {
     detail = (
       <CustomerForm
-        key={customerId || "new"} customer={customer} customers={customers} hasOrders={history.length > 0}
+        key={customerId || "new"} customer={customer} customers={customers} extraOrganizations={extraOrganizations} hasOrders={history.length > 0}
         initialName={/^[가-힣]{2,}$/.test(search) && found.length === 0 ? search : ""}
         onOpen={(id) => go({ c: id }, true)}
         onDone={(id, text) => { notify(text); setSearch(""); go({ c: id }, true); }}
@@ -86,7 +103,7 @@ export default function CustomersPage() {
         <section className={`space-y-4 ${showDetail ? "hidden md:block" : ""}`}>
           <SearchInput label="손님 찾기" value={search} placeholder="손님 이름이나 소속" onChange={setSearch} />
           <Button kind="outline" className="w-full" onClick={() => go({ form: "customer" })}>+ 새 손님</Button>
-          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} onMove={move} />
+          <CustomerList customers={found} grouped={grouped} currentId={customerId} searching={!!search} onMove={move} names={organizationNames(customers, extraOrganizations)} unused={unused} onKeep={keep} />
           {search && found.length === 0 && <p className="text-lg">찾는 손님이 없어요. 새 손님으로 적어주세요.</p>}
         </section>
         <div>{detail}</div>
