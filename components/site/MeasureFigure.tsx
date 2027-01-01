@@ -62,8 +62,8 @@ export function FrontFigure() {
       <Line k="topFront" d={`M446 266V${MHL + 4}`} /><Line k="neckFront" d="M403 245Q446 287 489 245" />
       {/* V넥 상의의 목선. 재는 항목이 아니라 모양만 보여 주므로 번호가 없다. */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M403 245L446 381L489 245" stroke="#fff" strokeWidth={7} />
-        <path d="M403 245L446 381L489 245" stroke={guideColor("neckFront")} strokeWidth={3.5} strokeDasharray="10 8" />
+        <path d="M403 245L446 329L489 245" stroke="#fff" strokeWidth={7} />
+        <path d="M403 245L446 329L489 245" stroke={guideColor("neckFront")} strokeWidth={3.5} strokeDasharray="10 8" />
       </g>
       <Line k="sleeve" d="M322 272C286 292 284 400 272 490C264 560 258 600 256 652" />
       <Line k="elbowLength" d="M322 272C300 300 302 400 297 470" />
