@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
-  measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
-  inView, sortCustomers,
+  measureSummary, measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
+  groupByInitial, groupByOrganization, inView, sortCustomers,
 } from "../lib/orders.ts";
 
 const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
@@ -78,4 +78,23 @@ test("최근 주문한 손님이 먼저, 주문이 없으면 이름 순서", () 
   const customers = [{ id: "a", name: "나" }, { id: "b", name: "가" }, { id: "c", name: "다" }];
   const grouped = new Map([["c", [{ id: "1", orderDate: "2026-01-02" }]]]);
   assert.deepEqual(sortCustomers(customers, grouped).map((c) => c.id), ["c", "b", "a"]);
+});
+
+test("손님을 가나다 순으로 초성마다 묶는다", () => {
+  const groups = groupByInitial(["하나", "나리", "까치", "Amy", "강물", "", "박2", "박10"].map((name, i) => ({ id: String(i), name })));
+  assert.deepEqual(groups.map((g) => [g.label, g.customers.map((c) => c.name)]), [
+    ["ㄱ", ["강물", "까치"]], ["ㄴ", ["나리"]], ["ㅂ", ["박2", "박10"]], ["ㅎ", ["하나"]], ["기타", ["", "Amy"]],
+  ]);
+});
+
+test("손님을 소속별로 묶고 소속 없는 손님은 맨 뒤에 둔다", () => {
+  const groups = groupByOrganization([
+    { id: "1", name: "다", organization: "하늘팀" }, { id: "2", name: "나", organization: "가람 팀" }, { id: "3", name: "가" },
+    { id: "4", name: "가", organization: "가람팀" }, { id: "5", name: "라", organization: " 가람팀 " },
+  ]);
+  assert.deepEqual(groups.map((g) => [g.label, g.customers.map((c) => c.id)]), [["가람팀", ["4", "2", "5"]], ["하늘팀", ["1"]], ["소속 없음", ["3"]]]);
+});
+
+test("숫자로 적힌 치수에만 cm를 붙인다", () => {
+  assert.equal(measureSummary({ waistCircumference: "72.5", sleeveLength: "7부", skirtLength: "60/65" }), "허리 72.5cm · 소매 7부 · 치마길이 60/65cm");
 });
