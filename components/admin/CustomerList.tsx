@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { groupByInitial, groupByOrganization, NO_ORGANIZATION, organizationType, TYPE_LABEL, UNKNOWN_BRANCH, type Customer, type CustomerGroup, type Order, type OrganizationType } from "../../lib/orders";
-import { Button, Chips } from "../ui";
+import { groupByInitial, groupByOrganization, NO_ORGANIZATION, organizationType, sameOrganization, TYPE_LABEL, UNKNOWN_BRANCH, type Customer, type CustomerGroup, type Order, type OrganizationType } from "../../lib/orders";
+import { Button, Chips, Field } from "../ui";
 import CustomerRow from "./CustomerRow";
 
 const PAGE = 30;
@@ -24,9 +24,14 @@ interface Props {
   currentId: string;
   searching: boolean;
   onMove: (group: CustomerGroup, type: OrganizationType) => void;
+  /** 이미 고를 수 있는 소속 이름 */
+  names: Record<OrganizationType, string[]>;
+  /** 미리 넣어 두었지만 아직 손님이 없는 모임 */
+  unused: string[];
+  onKeep: (name: string, keep: boolean) => Promise<boolean>;
 }
 
-export default function CustomerList({ customers, grouped, currentId, searching, onMove }: Props) {
+export default function CustomerList({ customers, grouped, currentId, searching, onMove, names, unused, onKeep }: Props) {
   const [view, setView] = useState<View>(savedView);
   const [limit, setLimit] = useState(PAGE);
   const [opened, setOpened] = useState<string[]>([]);
@@ -40,7 +45,7 @@ export default function CustomerList({ customers, grouped, currentId, searching,
   const sections: { title: string; type?: OrganizationType; groups: CustomerGroup[] }[] = [
     ...(["country", "general"] as const).map((type) => ({ title: TYPE_LABEL[type], type, groups: named.filter((group) => organizationType(group) === type) })),
     { title: "", groups: groups.filter((group) => group.label === NO_ORGANIZATION) },
-  ].filter((section) => section.groups.length > 0);
+  ].filter((section) => section.groups.length > 0 || (section.title === TYPE_LABEL.general && !searching));
   const rows = (list: Customer[]) => (
     <ul className="border-t border-line">
       {list.map((c) => <li key={c.id}><CustomerRow customer={c} last={grouped.get(c.id)?.[0]} current={c.id === currentId} /></li>)}
@@ -128,8 +133,43 @@ export default function CustomerList({ customers, grouped, currentId, searching,
               </section>
             );
           })}
+          {section.type === "general" && !searching && <EmptyGroups names={names} unused={unused} onKeep={onKeep} />}
         </div>
       ))}
     </div>
+  );
+}
+
+/** 손님이 아직 없는 모임. 미리 넣어 두면 새 손님 화면에서 바로 고를 수 있다. */
+function EmptyGroups({ names, unused, onKeep }: Pick<Props, "names" | "unused" | "onKeep">) {
+  const [name, setName] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const typed = name?.trim() ?? "";
+  const existing = typed && sameOrganization([...names.country, ...names.general], typed);
+  const run = async (target: string, keep: boolean) => {
+    setSaving(true);
+    if (await onKeep(target, keep) && keep) setName(null);
+    setSaving(false);
+  };
+  return (
+    <>
+      {unused.map((label) => (
+        <div key={label} className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-2">
+          <span className="min-w-0 break-words font-display text-xl font-semibold">{label}</span>
+          <span className="flex shrink-0 items-center gap-1 text-lg text-muted">
+            0명 <Button kind="plain" className="!px-2" disabled={saving} aria-label={`${label} 목록에서 빼기`} onClick={() => run(label, false)}>빼기</Button>
+          </span>
+        </div>
+      ))}
+      {name === null ? <Button kind="plain" className="!px-2" onClick={() => setName("")}>+ 모임 이름 미리 넣기</Button> : (
+        <div className="space-y-3 py-4">
+          <Field label="모임 이름" autoFocus value={name} onChange={(e) => setName(e.target.value)} hint={existing ? `이미 있는 소속이에요: ${existing}` : undefined} />
+          <div className="flex gap-3">
+            <Button className="flex-1" disabled={!typed || !!existing || saving} onClick={() => run(typed, true)}>넣기</Button>
+            <Button kind="outline" className="flex-1" disabled={saving} onClick={() => setName(null)}>그만두기</Button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

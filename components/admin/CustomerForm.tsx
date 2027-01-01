@@ -12,6 +12,7 @@ interface Props {
   customer?: Customer;
   initialName?: string;
   customers: Customer[];
+  extraOrganizations: string[];
   onDone: (id: string, message: string) => void;
   onOpen: (id: string) => void;
   onCancel: () => void;
@@ -19,7 +20,7 @@ interface Props {
   hasOrders?: boolean;
 }
 
-export default function CustomerForm({ customer, initialName = "", customers, onDone, onOpen, onCancel, onDeleted, hasOrders }: Props) {
+export default function CustomerForm({ customer, initialName = "", customers, extraOrganizations, onDone, onOpen, onCancel, onDeleted, hasOrders }: Props) {
   const [before] = useState(() => cleanMeasurements(customer));
   const [form, setForm] = useState({
     name: customer?.name ?? initialName,
@@ -30,7 +31,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
     carNumber: String(customer?.carNumber ?? ""),
   });
   const [measures, setMeasures] = useState<Measurements>(before);
-  const organizations = useMemo(() => organizationNames(customers), [customers]);
+  const organizations = useMemo(() => organizationNames(customers, extraOrganizations), [customers, extraOrganizations]);
   const [belongs, setBelongs] = useState<{ type: OrganizationType | ""; value: string; adding: boolean }>(() => {
     const value = customer?.organization?.trim() ?? "";
     return { type: value ? (sameOrganization(organizations.country, value) ? "country" : "general") : "", value, adding: false };

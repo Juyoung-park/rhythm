@@ -129,3 +129,9 @@ test("소속을 컨트리클럽과 일반으로 나누고 저장된 묶음을 �
   for (const name of ["논현동", "수원 지부", "바다팀", "인천지부"]) assert.ok(names.country.includes(name), name);
   for (const name of ["수원지부", "과천"]) assert.ok(!names.country.includes(name), name);
 });
+
+test("미리 넣은 모임은 손님이 없어도 고를 수 있고 있는 소속과 겹치지 않는다", () => {
+  const names = organizationNames([{ id: "1", organization: "하늘팀" }], ["나무팀", "하늘 팀", "수원지부"]);
+  assert.deepEqual(names.general, ["나무팀", "하늘팀"]);
+  assert.equal(names.country.filter((name) => name === "수원지부").length, 1);
+});

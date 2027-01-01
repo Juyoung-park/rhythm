@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "./firebase";
+import { auth, db } from "./firebase";
 import { groupOrders, type Customer, type Order } from "./orders";
 
 export interface Consultation {
@@ -22,6 +22,7 @@ export interface Consultation {
 /** 관리자 화면 전체가 한 번만 읽어 함께 쓴다. 페이지마다 다시 읽으면 무료 사용량이 금방 찬다. */
 export function useShopData(enabled: boolean) {
   const [customers, setCustomers] = useState<Customer[] | null>(null);
+  const [extraOrganizations, setExtraOrganizations] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [failed, setFailed] = useState(false);
@@ -33,7 +34,12 @@ export function useShopData(enabled: boolean) {
       setFailed(true);
     };
     const stops = [
-      onSnapshot(collection(db, "users"), (snap) => setCustomers(snap.docs.map((d) => ({ ...d.data(), id: d.id }))), onError),
+      onSnapshot(collection(db, "users"), (snap) => {
+        // 관리자 자신의 문서는 손님이 아니라 설정이다.
+        const own = auth.currentUser?.uid;
+        setCustomers(snap.docs.filter((d) => d.id !== own).map((d) => ({ ...d.data(), id: d.id })));
+        setExtraOrganizations(snap.docs.find((d) => d.id === own)?.data().extraOrganizations ?? []);
+      }, onError),
       onSnapshot(collection(db, "orders"), (snap) => setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id }))), onError),
       onSnapshot(
         collection(db, "consultations"),
@@ -56,5 +62,5 @@ export function useShopData(enabled: boolean) {
     return owners;
   }, [grouped]);
 
-  return { customers: customers ?? [], orders: orders ?? [], consultations, grouped, ownerOf, ready: !!customers && !!orders, failed };
+  return { customers: customers ?? [], extraOrganizations, orders: orders ?? [], consultations, grouped, ownerOf, ready: !!customers && !!orders, failed };
 }
