@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cleanMeasurements, formatDay, formatWon, measureSummary, normalizeStatus, orderDay, parsePrice, type Order } from "../../lib/orders";
+import { cleanMeasurements, formatDay, formatPhone, formatWon, measureSummary, normalizeStatus, orderDay, parsePrice, type Order } from "../../lib/orders";
 import { StatusBadge } from "./ui";
 
 export default function OrderCard({ order, title, children }: { order: Order; title?: ReactNode; children?: ReactNode }) {
@@ -8,7 +8,7 @@ export default function OrderCard({ order, title, children }: { order: Order; ti
   const measures = measureSummary(cleanMeasurements(order.measurements));
   const active = normalizeStatus(order.status) !== "cancelled";
   return (
-    <article className={`rounded-2xl border-2 border-gray-300 bg-white p-4 ${active ? "" : "opacity-70"}`}>
+    <article className={`rounded-2xl border-2 border-gray-200 bg-white p-4 ${active ? "" : "opacity-70"}`}>
       {title}
       <div className="flex items-start justify-between gap-2">
         <p className="text-base text-gray-600">{formatDay(orderDay(order))}</p>
@@ -24,6 +24,10 @@ export default function OrderCard({ order, title, children }: { order: Order; ti
       <p className="mt-2 text-lg">
         {[order.selectedSize && `사이즈 ${order.selectedSize}`, `${quantity}벌`, price && formatWon(price * quantity)].filter(Boolean).join(" · ")}
       </p>
+      {order.deliveryAddress && <p className="text-lg">배송지 {order.deliveryAddress}</p>}
+      {title && formatPhone(order.customerPhone ?? order.phoneNumber) && (
+        <p className="text-lg">전화 {formatPhone(order.customerPhone ?? order.phoneNumber)}</p>
+      )}
       {order.dueDate && <p className="text-lg">완성 예정 {formatDay(order.dueDate)}</p>}
       {active && order.paid !== undefined && (
         <p className={`text-lg font-bold ${order.paid ? "text-green-800" : "text-red-700"}`}>{order.paid ? "돈 받음" : "돈 아직 안 받음"}</p>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { normalizeStatus, STATUS_LABEL, type Status } from "../../lib/orders";
 
@@ -67,3 +68,43 @@ export function StatusBadge({ status }: { status?: string }) {
 export const ErrorNote = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-lg font-bold text-red-800">{children}</p>
 );
+
+export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <section className={`rounded-2xl border-2 border-gray-200 bg-white p-4 ${className}`}>{children}</section>
+);
+
+export const SearchInput = ({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) => (
+  <input
+    type="search" aria-label={label} value={value} placeholder={placeholder} autoComplete="off" onChange={(e) => onChange(e.target.value)}
+    className="min-h-14 w-full rounded-2xl border-2 border-gray-300 bg-white px-4 text-xl outline-none focus:border-purple-600"
+  />
+);
+
+/** 지우기는 되돌릴 수 없으므로 항상 한 번 더 묻는다. */
+export function ConfirmDelete({ label, question, onDelete }: { label: string; question: string; onDelete: () => Promise<void> }) {
+  const [asking, setAsking] = useState(false);
+  const [working, setWorking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!asking) return <Button kind="plain" className="w-full !text-red-700" onClick={() => setAsking(true)}>{label}</Button>;
+  const run = async () => {
+    setWorking(true);
+    setFailed(false);
+    try {
+      await onDelete();
+    } catch (error) {
+      console.error("지우기 실패:", error);
+      setFailed(true);
+      setWorking(false);
+    }
+  };
+  return (
+    <div className="space-y-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4">
+      <p className="text-lg font-bold">{question}</p>
+      {failed && <p role="alert" className="text-lg text-red-800">지우지 못했어요. 다시 눌러주세요.</p>}
+      <div className="flex gap-3">
+        <Button kind="outline" className="flex-1" disabled={working} onClick={() => setAsking(false)}>그만두기</Button>
+        <Button kind="danger" className="flex-1" disabled={working} onClick={run}>{working ? "지우는 중..." : "지우기"}</Button>
+      </div>
+    </div>
+  );
+}

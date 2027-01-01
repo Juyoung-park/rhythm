@@ -240,6 +240,32 @@ export function matchesSearch(customer: Customer, search: string): boolean {
   return /^[\d-]+$/.test(query) && digits(query) !== "" && realPhone(customer.phone).includes(digits(query));
 }
 
+/** 최근에 주문한 손님부터, 주문일이 같거나 없으면 이름 순서로 늘어놓는다. */
+export function sortCustomers(customers: Customer[], grouped: Map<string, Order[]>): Customer[] {
+  const latest = new Map(customers.map((c) => [c.id, orderDay(grouped.get(c.id)?.[0] ?? { id: "" })]));
+  return [...customers].sort(
+    (a, b) => (latest.get(b.id) ?? "").localeCompare(latest.get(a.id) ?? "") || text(a.name).localeCompare(text(b.name), "ko"),
+  );
+}
+
+export const ORDER_VIEWS = ["pending", "processing", "unpaid", "completed", "cancelled", "all"] as const;
+export type OrderView = (typeof ORDER_VIEWS)[number];
+export const VIEW_LABEL: Record<OrderView, string> = {
+  pending: "새 주문",
+  processing: "제작 중",
+  unpaid: "돈 받을 주문",
+  completed: "전달 완료",
+  cancelled: "취소",
+  all: "전체",
+};
+
+/** 입금 여부를 적지 않은 옛 주문은 돈 받을 주문으로 세지 않는다. */
+export function inView(order: Order, view: OrderView): boolean {
+  const status = normalizeStatus(order.status);
+  if (view === "all") return true;
+  return view === "unpaid" ? order.paid === false && status !== "cancelled" : status === view;
+}
+
 /** 많이 쓴 순서로 중복 없이 모은다. */
 export function mostUsed(values: unknown[], limit = Infinity): string[] {
   const counts = new Map<string, number>();

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   byNewest, cleanMeasurements, formatPhone, groupOrders, invalidMeasures, matchesSearch,
   measuresFor, normalizeStatus, orderDay, parsePrice, realPhone,
+  inView, sortCustomers,
 } from "../lib/orders.ts";
 
 const stamp = (iso: string) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
@@ -64,4 +65,17 @@ test("치수와 금액, 상태", () => {
   assert.equal(parsePrice(""), undefined);
   assert.equal(normalizeStatus("delivered"), "completed");
   assert.equal(normalizeStatus("confirmed"), "pending");
+});
+
+test("주문 현황은 입금 여부를 모르는 옛 주문을 돈 받을 주문으로 세지 않는다", () => {
+  assert.ok(inView({ id: "1", status: "completed", paid: false }, "unpaid"));
+  assert.ok(!inView({ id: "2", status: "completed" }, "unpaid"));
+  assert.ok(!inView({ id: "3", status: "cancelled", paid: false }, "unpaid"));
+  assert.ok(inView({ id: "4", status: "confirmed" }, "pending"));
+});
+
+test("최근 주문한 손님이 먼저, 주문이 없으면 이름 순서", () => {
+  const customers = [{ id: "a", name: "나" }, { id: "b", name: "가" }, { id: "c", name: "다" }];
+  const grouped = new Map([["c", [{ id: "1", orderDate: "2026-01-02" }]]]);
+  assert.deepEqual(sortCustomers(customers, grouped).map((c) => c.id), ["c", "b", "a"]);
 });

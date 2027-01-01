@@ -3,9 +3,9 @@ import {
   cleanMeasurements, formatPhone, invalidMeasures, measureLabel, MEASURES, mostUsed,
   type Customer, type MeasureKey, type Measurements,
 } from "../../lib/orders";
-import { saveCustomer } from "../../lib/saveData";
+import { deleteCustomer, saveCustomer } from "../../lib/saveData";
 import MeasureInputs from "./MeasureInputs";
-import { Button, Chips, ErrorNote, Field } from "./ui";
+import { Button, Chips, ConfirmDelete, ErrorNote, Field } from "./ui";
 
 interface Props {
   customer?: Customer;
@@ -14,9 +14,11 @@ interface Props {
   onDone: (id: string, message: string) => void;
   onOpen: (id: string) => void;
   onCancel: () => void;
+  onDeleted?: () => void;
+  hasOrders?: boolean;
 }
 
-export default function CustomerForm({ customer, initialName = "", customers, onDone, onOpen, onCancel }: Props) {
+export default function CustomerForm({ customer, initialName = "", customers, onDone, onOpen, onCancel, onDeleted, hasOrders }: Props) {
   const [before] = useState(() => cleanMeasurements(customer));
   const [form, setForm] = useState({
     name: customer?.name ?? initialName,
@@ -25,6 +27,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
     address: customer?.address ?? "",
     size: customer?.size ?? "",
     additionalInfo: customer?.additionalInfo ?? "",
+    carNumber: String(customer?.carNumber ?? ""),
   });
   const [measures, setMeasures] = useState<Measurements>(before);
   const [more, setMore] = useState(!!customer);
@@ -64,7 +67,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
 
   return (
     <div className="space-y-5">
-      <h2 className="text-2xl font-bold">{customer ? "손님 정보 고치기" : "새 손님"}</h2>
+      <h2 className="text-xl font-bold">{customer ? "손님 정보 고치기" : "새 손님"}</h2>
       <Field label="이름" value={form.name} onChange={(e) => set("name")(e.target.value)} />
       {!customer && same.length > 0 && (
         <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-lg">
@@ -89,6 +92,7 @@ export default function CustomerForm({ customer, initialName = "", customers, on
           </div>
           <Field label="사이즈" value={form.size} onChange={(e) => set("size")(e.target.value)} placeholder="예: L, 77" />
           <Field label="주소" value={form.address} onChange={(e) => set("address")(e.target.value)} />
+          <Field label="차량번호" value={form.carNumber} onChange={(e) => set("carNumber")(e.target.value)} />
           <label className="block">
             <span className="text-lg font-bold">손님 메모</span>
             <textarea value={form.additionalInfo} onChange={(e) => set("additionalInfo")(e.target.value)} rows={3}
@@ -101,6 +105,9 @@ export default function CustomerForm({ customer, initialName = "", customers, on
       {error && <ErrorNote>{error}</ErrorNote>}
       <Button onClick={save} disabled={saving} className="w-full text-xl">{saving ? "저장하는 중..." : "저장"}</Button>
       <Button kind="outline" onClick={onCancel} disabled={saving} className="w-full">그만두기</Button>
+      {customer && onDeleted && (hasOrders
+        ? <p className="text-base text-gray-600">주문 기록이 있는 손님은 지울 수 없어요.</p>
+        : <ConfirmDelete label="이 손님 지우기" question={`${customer.name} 손님을 지울까요? 되돌릴 수 없어요.`} onDelete={() => deleteCustomer(customer.id).then(onDeleted)} />)}
     </div>
   );
 }
