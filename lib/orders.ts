@@ -21,8 +21,12 @@ export interface Order {
   customerId?: string;
   customerName?: string;
   customerEmail?: string;
+  /** 주문할 때의 소속 */
+  customerOrganization?: string;
   customerPhone?: string;
   phoneNumber?: string;
+  /** 손님이 사이트에서 직접 넣은 주문에만 있다. */
+  productId?: string;
   productName?: string;
   productPrice?: number | string;
   selectedSize?: string;
@@ -32,7 +36,10 @@ export interface Order {
   specialRequests?: string;
   deliveryAddress?: string;
   orderDate?: unknown;
+  /** 손님이 받기를 원하는 날 */
   dueDate?: string;
+  /** 실제로 내보낸 날 */
+  shippedDate?: string;
   paid?: boolean;
   source?: string;
   measurements?: Measurements;
@@ -87,6 +94,8 @@ export const STATUS_LABEL: Record<Status, string> = {
   completed: "전달 완료",
   cancelled: "취소",
 };
+
+export const paidLabel = (paid: boolean): string => (paid ? "입금 완료" : "입금 전");
 
 export function measuresFor(productName: string): MeasureKey[] {
   const name = productName.replace(/\s/g, "");
@@ -170,10 +179,10 @@ function parseDate(value: unknown): string {
 
 /**
  * 실제 주문일. 옛 기록은 한꺼번에 입력해서 createdAt이 주문일이 아니므로,
- * 손님이 사이트에서 직접 넣은 주문(deliveryAddress 칸이 있음)에만 createdAt을 쓴다.
+ * 손님이 사이트에서 직접 넣은 주문(productId가 있음)에만 createdAt을 쓴다.
  */
 export function orderDay(order: Order): string {
-  return parseDate(order.orderDate) || (order.deliveryAddress !== undefined ? parseDate(order.createdAt) : "");
+  return parseDate(order.orderDate) || (order.productId !== undefined ? parseDate(order.createdAt) : "");
 }
 
 export function formatDay(day: string): string {

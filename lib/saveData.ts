@@ -9,8 +9,11 @@ export interface OrderInput {
   quantity: number;
   productPrice?: number;
   specialRequests: string;
+  /** 직접 전달하는 주문은 빈 글자 */
+  deliveryAddress: string;
   orderDate: string;
   dueDate: string;
+  shippedDate: string;
   paid?: boolean;
   measurements: Measurements;
   status: Status;
@@ -19,21 +22,22 @@ export interface OrderInput {
 const customerMeasures = (values: Measurements) =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [key, toCustomerMeasure(key as MeasureKey, value as string)]));
 
-/** 주문과 손님의 기본 치수를 함께 저장한다. 둘 중 하나만 저장되는 일은 없다. */
+/** 주문과 손님의 기본 사이즈, 치수, 주소를 함께 저장한다. 둘 중 하나만 저장되는 일은 없다. */
 export async function saveOrder(
-  customer: { id: string; name?: string; phone?: string; email?: string },
+  customer: { id: string; name?: string; phone?: string; email?: string; organization?: string },
   input: OrderInput,
   orderId: string | null,
-  customerMeasureChanges: Measurements,
+  customerChanges: { size?: string; address?: string; measurements: Measurements },
 ) {
   const batch = writeBatch(db);
-  const { productPrice, orderDate, dueDate, paid, ...rest } = input;
+  const { productPrice, orderDate, dueDate, shippedDate, paid, ...rest } = input;
   if (orderId) {
     batch.update(doc(db, "orders", orderId), {
       ...rest,
       productPrice: productPrice ?? deleteField(),
       orderDate: orderDate || deleteField(),
       dueDate: dueDate || deleteField(),
+      shippedDate: shippedDate || deleteField(),
       ...(paid === undefined ? {} : { paid }),
       updatedAt: serverTimestamp(),
     });
@@ -42,6 +46,7 @@ export async function saveOrder(
       ...rest,
       ...(productPrice === undefined ? {} : { productPrice }),
       ...(dueDate ? { dueDate } : {}),
+      ...(shippedDate ? { shippedDate } : {}),
       orderDate,
       paid: paid ?? false,
       source: "verbal",
@@ -49,18 +54,31 @@ export async function saveOrder(
       customerName: customer.name ?? "",
       customerPhone: customer.phone ?? "",
       customerEmail: customer.email ?? "",
+      customerOrganization: customer.organization ?? "",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
   }
-  if (Object.keys(customerMeasureChanges).length) {
-    batch.update(doc(db, "users", customer.id), { ...customerMeasures(customerMeasureChanges), updatedAt: serverTimestamp() });
+  const { size, address, measurements } = customerChanges;
+  if (size || address || Object.keys(measurements).length) {
+    batch.update(doc(db, "users", customer.id), { ...(size ? { size } : {}), ...(address ? { address } : {}), ...customerMeasures(measurements), updatedAt: serverTimestamp() });
   }
   await batch.commit();
 }
 
-export const updateOrder = (id: string, changes: { status?: Status; paid?: boolean }) =>
-  updateDoc(doc(db, "orders", id), { ...changes, updatedAt: serverTimestamp() });
+export interface OrderChanges {
+  status?: Status;
+  paid?: boolean;
+  /** 빈 글자면 출고일을 지운다. */
+  shippedDate?: string;
+}
+
+export const updateOrder = (id: string, { shippedDate, ...changes }: OrderChanges) =>
+  updateDoc(doc(db, "orders", id), {
+    ...changes,
+    ...(shippedDate === undefined ? {} : { shippedDate: shippedDate || deleteField() }),
+    updatedAt: serverTimestamp(),
+  });
 
 export interface CustomerInput {
   name: string;
